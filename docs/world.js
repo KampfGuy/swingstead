@@ -4,8 +4,8 @@ const N=1024,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
 const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
   7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
   13:['Engine','#3f4a5a','#ff9d3b'],14:['Cannon','#2e3346','#555d7a'],15:['Helm','#b8862f','#ffe9a8'],16:['Glint','#59f0c8','#59f0c8',1],17:['Deeprock','#3a3454'],18:['Frostcap','#6b6592','#e9f2ff'],
-  19:['Red cloth','#e2504f'],20:['Blue cloth','#4a7be0'],21:['Gold cloth','#f2b632'],22:['Green cloth','#5bb56a'],23:['Black cloth','#2b2838']};
-const PALETTE=[7,8,9,10,12,3,4,5,6,11,19,20,21,22,23,13,14,15], NATURAL=new Set([1,2,3,4,5,6,16,17,18]);
+  19:['Red cloth','#e2504f'],20:['Blue cloth','#4a7be0'],21:['Gold cloth','#f2b632'],22:['Green cloth','#5bb56a'],23:['Black cloth','#2b2838'],24:['Bouncy jelly','#e88fc0','#ffb3dd'],25:['Cheese','#ffcf4a','#ffe08a']};
+const PALETTE=[7,8,9,10,12,3,4,5,6,11,19,20,21,22,23,24,25,13,14,15], NATURAL=new Set([1,2,3,4,5,6,16,17,18]);
 const blockCol={};for(const k in BLOCK){const b=BLOCK[k],e=!!b[3];blockCol[k]=[[...hex(b[1]),e],[...hex(b[2]||b[1]),e]];}
 const colorOf=(id,n)=>blockCol[id][n[1]>0?1:0];
 

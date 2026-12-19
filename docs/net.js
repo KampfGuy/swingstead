@@ -4,7 +4,7 @@
 // A public PeerJS broker is used only to introduce the browsers to each other.
 // Link behaves like a WebSocket, so the rest of the game does not know the difference.
 const P2P=true;
-const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v4-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
+const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v5-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
 const PUBMAX=10, rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hashId(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swingstead:'+s));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -48,21 +48,21 @@ const col=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#ff9966', str=(s,n)=>String(s??'').rep
 // Everything that makes up a flag: three colours, a pattern, an emblem and an optional 12 by 8 drawing.
 const flagOf=m=>({c1:col(m.c1),c2:col(m.c2),c3:col(m.c3||'#ffd76a'),ec:col(m.ec||'#ffffff'),pat:Math.abs(int(m.pat||0))%14,em:Math.abs(int(m.em||0))%13,px:/^[0-9a-b.]{96}$/.test(m.px||'')?m.px:''});
 class World{
-  constructor(code,pub,save){this.code=code;this.pub=pub;this.c=[];this.n=1;this.mode='';this.ids=[];this.dirty=!save;Object.assign(this,{seed:1+Math.floor(Math.random()*999999),nextId:1,pvp:true,nations:[],ents:[],villages:null,cos:null,year:1,hist:[]},save||{});
+  constructor(code,pub,save){this.code=code;this.pub=pub;this.c=[];this.n=1;this.mode='';this.ids=[];this.dirty=!save;Object.assign(this,{seed:1+Math.floor(Math.random()*999999),nextId:1,pvp:true,nations:[],ents:[],villages:null,cos:null,year:1,hist:[],rules:{}},save||{});
     this.edits=new Map();const e=save?.edits||[];for(let i=0;i+1<e.length;i+=2)this.edits.set(e[i],e[i+1]);for(const x of this.ents)x.seats=[];this.t=0;this.orders=new Map();this.timer=setInterval(()=>this.tick(),1000);this.startWar();}
-  snap(){return {seed:this.seed,nextId:this.nextId,pvp:this.pvp,nations:this.nations,ents:this.ents,villages:this.villages,cos:this.cos,year:this.year,hist:this.hist,edits:[...this.edits].flat(),at:Date.now()};}
+  snap(){return {seed:this.seed,nextId:this.nextId,pvp:this.pvp,nations:this.nations,ents:this.ents,villages:this.villages,cos:this.cos,year:this.year,hist:this.hist,rules:this.rules,edits:[...this.edits].flat(),at:Date.now()};}
   async save(){if(this.dirty){this.dirty=false;await Worlds.put(this.code,structuredClone(this.snap()));}}
   tick(){this.t++;if(this.t%60===0&&this.villages&&this.c.length)this.payday();if(this.t%3===0)this.cast({t:'ping'});if(this.t%10===0)this.save();}
   stop(){clearInterval(this.timer);clearInterval(this.simT);this.dirty=true;return this.save();}
   cast(o,not,fast){const s=JSON.stringify(o);for(const c of this.c)if(c!==not)c.send(s,fast);}
   to(c,o){c.send(JSON.stringify(o));}say(c,msg){this.to(c,{t:'say',msg});}
   nat(u){return this.nations.find(n=>n.mh.includes(u));}owner(x,z){return this.nations.find(n=>n.claims.some(c=>Math.abs(c[0]-x)<=CLAIM&&Math.abs(c[1]-z)<=CLAIM));}
-  pp(c){const n=this.nat(c.u);return {id:c.id,name:c.name,color:c.color,opus:c.opus,nat:n?n.id:0,lead:!!n&&n.mh[0]===c.u};}
+  pp(c){const n=this.nat(c.u);return {id:c.id,name:c.name,color:c.color,opus:c.opus,nat:n?n.id:0,lead:!!n&&n.mh[0]===c.u,hat:c.hat||0,host:c===this.hostC};}
   cNations(){this.dirty=true;this.cast({t:'nations',nations:this.nations,players:this.c.map(c=>this.pp(c))});}
   cSeats(e){this.cast({t:'seats',id:e.id,seats:e.seats});}spark(msg=''){this.cast({t:'spark',mode:this.mode,ids:this.ids,msg});}
   hurts(a,b){if(!this.pvp)return false;if(!this.pub)return true;const x=this.nat(a),y=this.nat(b);return !!x&&!!y&&x.war.includes(y.id);}
-  join(c,m,u){if(this.c.length>=(this.pub?PUBMAX:16)){this.to(c,{t:'full'});return false;}c.id=this.n++;c.u=u;c.name=str(m.name,16)||'Tuff';c.color=col(m.color);c.opus=m.opus===true;c.pos=null;c.sparkAt=0;c.vn=0;c.vt=0;this.c.push(c);
-    this.to(c,{t:'welcome',id:c.id,room:this.code,pub:this.pub,seed:this.seed,nextId:this.nextId,now:(Date.now()-Date.UTC(2026,0,1))/1000,edits:[...this.edits].flat(),pvp:this.pvp,nations:this.nations,ents:this.ents,villages:this.villages,cos:this.cos||[],year:this.year,hist:this.hist,players:this.c.map(p=>this.pp(p)),mode:this.mode,ids:this.ids});
+  join(c,m,u){if(this.c.length>=(this.pub?PUBMAX:16)){this.to(c,{t:'full'});return false;}c.id=this.n++;c.u=u;c.name=str(m.name,16)||'Tuff';c.color=col(m.color);c.opus=m.opus===true;c.hat=clamp(Math.floor(+m.hat||0),0,HATS.length-1);c.pos=null;c.sparkAt=0;c.vn=0;c.vt=0;this.c.push(c);
+    this.to(c,{t:'welcome',id:c.id,room:this.code,pub:this.pub,seed:this.seed,nextId:this.nextId,now:(Date.now()-Date.UTC(2026,0,1))/1000,edits:[...this.edits].flat(),pvp:this.pvp,nations:this.nations,ents:this.ents,villages:this.villages,cos:this.cos||[],year:this.year,hist:this.hist,rules:this.rules,players:this.c.map(p=>this.pp(p)),mode:this.mode,ids:this.ids});
     this.cast({t:'join',p:this.pp(c)},c);return true;}
   leave(c){const i=this.c.indexOf(c);if(i<0)return;this.c.splice(i,1);for(const e of this.ents)if(e.seats.includes(c.id)){e.seats=e.seats.filter(s=>s!==c.id);this.cSeats(e);}this.cast({t:'left',id:c.id});
     if(this.ids.includes(c.id)){this.ids=this.ids.filter(x=>x!==c.id);if(this.mode&&!this.ids.length&&this.c.length)this.ids=[this.c[0].id];}if(this.c.length<2){this.mode='';this.ids=[];}this.spark();}
@@ -72,15 +72,15 @@ class World{
   msg(c,m){const ent=()=>this.ents.find(e=>e.id===int(m.id)),mine=()=>this.nat(c.u),who=()=>this.c.find(p=>p.id===int(m.to));switch(m.t){
     case 'pose':{const p=hues(m.p,24);if(p.length<15)return;c.pos=p.slice(0,3);this.cast({t:'pose',id:c.id,p},c,true);break;}
     case 'edit':{const a=hues(m.c,12000),ok=[],n=mine();let no=false;for(let i=0;i+1<a.length;i+=2){const k=a[i],b=a[i+1];if(!Number.isInteger(k)||!Number.isInteger(b)||k<N*N||k>=N*N*H||b<0||b>30)continue;const o=this.owner(k%N,Math.floor(k/N)%N);if(o&&o!==n&&!(n&&o.war.includes(n.id))){no=true;continue;}this.edits.set(k,b);ok.push(k,b);}if(ok.length){this.dirty=true;this.cast({t:'edit',c:ok});}if(no)this.say(c,'Another nation owns that land.');break;}
-    case 'shot':{if(!Array.isArray(m.s))return;this.cast({t:'shot',id:c.id,s:m.s.slice(0,12).map(s=>({p:hues(s.p,3),v:hues(s.v,3),g:+s.g||0,r:clamp(+s.r||0,0,4),d:0,b:clamp(+s.b||0,0,5),l:clamp(+s.l||8,.1,8),c:col(s.c),z:clamp(+s.z||.06,.02,.3)}))},c);break;}
-    case 'phit':{const v=who();if(!v||!this.hurts(c.u,v.u)||mine()&&mine()===this.nat(v.u))return;this.to(v,{t:'hurt',d:clamp(int(m.d),0,100),by:c.name});break;}
-    case 'ko':this.cast({t:'say',msg:str(m.by,16)+' knocked out '+c.name});break;
-    case 'pvp':if(this.pub)return this.say(c,'In public lobbies, only nations at war can hurt each other.');this.pvp=!this.pvp;this.dirty=true;this.cast({t:'pvp',on:this.pvp});break;
+    case 'shot':{if(!Array.isArray(m.s))return;this.cast({t:'shot',id:c.id,s:m.s.slice(0,12).map(s=>({p:hues(s.p,3),v:hues(s.v,3),g:+s.g||0,r:clamp(+s.r||0,0,4),d:0,b:clamp(+s.b||0,0,5),l:clamp(+s.l||8,.1,8),c:col(s.c),z:clamp(+s.z||.06,.02,.3),f:clamp(Math.floor(+s.f||0),0,3)})).map(s=>this.R('boom')?s:{...s,r:0})},c);break;}
+    case 'phit':{const v=who();if(!v||!this.hurts(c.u,v.u)||mine()&&mine()===this.nat(v.u))return;this.to(v,{t:'hurt',d:this.dmg(int(m.d)),by:c.name,f:clamp(int(m.f||0),0,3)});break;}
+    case 'ko':this.cast({t:'say',msg:koLine(str(m.by,16),c.name)});break;
+    case 'pvp':if(this.pub)return this.say(c,'In public lobbies, only nations at war can hurt each other.');if(c!==this.hostC)return this.say(c,'Only the host can change that.');this.pvp=!this.pvp;this.dirty=true;this.cast({t:'pvp',on:this.pvp});break;
     case 'spawn':{const b=hues(m.b,2400),p=hues(m.p,6);if(!['ship','plane','artillery'].includes(m.kind)||b.length<4||b.length%4||p.length!==6||b.some((x,i)=>!Number.isInteger(x)||(i%4===3?!BLOCK[x]:Math.abs(x)>60)))return;if(this.ents.length>=100)return this.say(c,'This world already has 100 machines. Scrap one first.');const hp=Math.min(500,60+b.length/2),e={id:this.nextId++,kind:m.kind,b,p,on:c.name,uh:c.u,hp,max:hp,seats:[]};this.ents.push(e);this.dirty=true;this.cast({t:'ent',e});break;}
     case 'board':{const e=ent();if(!e||e.seats.length>=8)return;this.msg(c,{t:'unboard'});e.seats.push(c.id);this.cSeats(e);break;}
     case 'unboard':for(const e of this.ents)if(e.seats.includes(c.id)){e.seats=e.seats.filter(s=>s!==c.id);this.cSeats(e);}break;
     case 'ev':{const e=ent(),p=hues(m.p,6);if(!e||e.seats[0]!==c.id||p.length!==6)return;e.p=p;this.dirty=true;this.cast({t:'ev',id:e.id,p},c,true);break;}
-    case 'ehit':{const e=ent();if(!e||!this.hurts(c.u,e.uh))return;e.hp-=clamp(int(m.d),0,100);this.dirty=true;if(e.hp<=0){this.ents=this.ents.filter(x=>x!==e);this.cast({t:'egone',id:e.id,boom:true});}else this.cast({t:'ehp',id:e.id,hp:e.hp});break;}
+    case 'ehit':{const e=ent();if(!e||!this.hurts(c.u,e.uh))return;e.hp-=this.dmg(int(m.d));this.dirty=true;if(e.hp<=0){this.ents=this.ents.filter(x=>x!==e);this.cast({t:'egone',id:e.id,boom:true});}else this.cast({t:'ehp',id:e.id,hp:e.hp});break;}
     case 'scrap':{const e=ent();if(!e||e.uh!==c.u)return;this.ents=this.ents.filter(x=>x!==e);this.dirty=true;this.cast({t:'egone',id:e.id,boom:false});break;}
     case 'genv':if(!this.villages){this.villages=[];for(const v of m.v.slice(0,48))this.village(v);this.cast({t:'villages',v:this.villages});}break;
     case 'village':if(!this.villages||this.villages.length>=70)return this.say(c,'This world has enough villages.');this.village(m);this.cast({t:'villages',v:this.villages});this.cast({t:'say',msg:c.name+' founded the village of '+str(m.name,20)});break;
@@ -96,8 +96,8 @@ class World{
 
 // A guest keeps its own copy of the world, so it can take over if the host leaves.
 class Shadow{
-  load(m){this.code=m.room;this.w=structuredClone({seed:m.seed,nextId:m.nextId,pvp:m.pvp,nations:m.nations,ents:m.ents,villages:m.villages,cos:m.cos,year:m.year,hist:m.hist});this.edits=new Map();for(let i=0;i<m.edits.length;i+=2)this.edits.set(m.edits[i],m.edits[i+1]);}
-  see(m){const w=this.w;if(m.t==='welcome'){this.load(m);return;}if(!w)return;const e=id=>w.ents.find(x=>x.id===id);switch(m.t){case 'edit':for(let i=0;i<m.c.length;i+=2)this.edits.set(m.c[i],m.c[i+1]);break;case 'nations':w.nations=m.nations;break;case 'villages':w.villages=m.v;break;case 'pvp':w.pvp=m.on;break;case 'cos':w.cos=m.cos;break;case 'year':w.year=m.year;break;case 'era':w.year=m.to;w.hist=m.hist;break;
+  load(m){this.code=m.room;this.w=structuredClone({seed:m.seed,nextId:m.nextId,pvp:m.pvp,nations:m.nations,ents:m.ents,villages:m.villages,cos:m.cos,year:m.year,hist:m.hist,rules:m.rules||{}});this.edits=new Map();for(let i=0;i<m.edits.length;i+=2)this.edits.set(m.edits[i],m.edits[i+1]);}
+  see(m){const w=this.w;if(m.t==='welcome'){this.load(m);return;}if(!w)return;const e=id=>w.ents.find(x=>x.id===id);switch(m.t){case 'edit':for(let i=0;i<m.c.length;i+=2)this.edits.set(m.c[i],m.c[i+1]);break;case 'nations':w.nations=m.nations;break;case 'villages':w.villages=m.v;break;case 'pvp':w.pvp=m.on;break;case 'cos':w.cos=m.cos;break;case 'year':w.year=m.year;break;case 'rules':w.rules=m.r;break;case 'era':w.year=m.to;w.hist=m.hist;break;
     case 'ent':w.ents.push(structuredClone(m.e));break;case 'ev':if(e(m.id))e(m.id).p=m.p;break;case 'ehp':if(e(m.id))e(m.id).hp=m.hp;break;case 'egone':w.ents=w.ents.filter(x=>x.id!==m.id);break;}}
   async save(){if(!this.w)return;const ids=[...(this.w.cos||[]),...this.w.nations,...this.w.ents,...(this.w.villages||[])].map(x=>x.id);this.w.nextId=Math.max(this.w.nextId||1,...ids.map(i=>i+1));await Worlds.put(this.code,structuredClone({...this.w,edits:[...this.edits].flat(),at:Date.now()}));}}
 
@@ -122,7 +122,7 @@ class Link{
   async tryRoom(code,m,mayHost,live){let b=null;
     if(mayHost){b=await Broker.open(PRE+code);if(!live()){b.close?.();return 'ok';}if(b==='offline'){await this.startHost(code,m,null,live);if(live())setTimeout(()=>toast('Playing alone: the connection service cannot be reached.'),600);return 'ok';}if(b!=='taken'){await this.startHost(code,m,b,live);return 'ok';}}
     b=await Broker.open(PRE+'guest-'+rid());if(!live()){b.close?.();return 'ok';}if(typeof b==='string'){return mayHost?'fail':'none';}return this.startGuest(code,m,b,live);}
-  async startHost(code,m,b,live){const u=await hashId(await hashId(uid+':'+code)),w=await Worlds.get(code);if(!live()){b?.close();return;}const h=this.host=new World(code,!!m.pub,w?structuredClone(w):null),pipes=new Map();this.broker=b;this.guests=[];this.me={send:d=>{const run=this.run;queueMicrotask(()=>{if(run===this.run)this.give(d);});}};h.join(this.me,m,u);if(!b)return;
+  async startHost(code,m,b,live){const u=await hashId(await hashId(uid+':'+code)),w=await Worlds.get(code);if(!live()){b?.close();return;}const h=this.host=new World(code,!!m.pub,w?structuredClone(w):null),pipes=new Map();this.broker=b;this.guests=[];this.me={send:d=>{const run=this.run;queueMicrotask(()=>{if(run===this.run)this.give(d);});}};h.hostC=this.me;h.join(this.me,m,u);if(!b)return;
     const keep=bk=>{bk.on=s=>{if(!s.src||!s.payload||typeof s.payload.connectionId!=='string')return;const k=s.src+s.payload.connectionId;let p=pipes.get(k);if(s.type==='OFFER'&&!p){if(pipes.size>40)return;p=new Pipe(bk,s.src,s.payload.connectionId);pipes.set(k,p);this.guests.push(p);this.guest(h,p,()=>{pipes.delete(k);this.guests=this.guests.filter(x=>x!==p);});}p?.signal(s);};
       bk.lost=async()=>{while(this.host===h){await sleep(3000);if(this.host!==h)return;const n=await Broker.open(PRE+code);if(typeof n==='string')continue;if(this.host!==h){n.close();return;}this.broker=n;keep(n);return;}};};keep(b);}
   guest(h,p,gone){const c={send:(d,f)=>p.send(d,f)};let inn=false,busy=false,n=0,t=performance.now();const dog=setInterval(()=>{if(performance.now()-p.heard>20000)p.close();},4000);p.onclose=()=>{clearInterval(dog);gone();if(inn)h.leave(c);};
