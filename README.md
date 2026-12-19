@@ -60,6 +60,24 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - Funded villages go up a level (5 at most): more people, more soldiers, more tax and new fields.
 - A founder can also borrow through a village they own. That village repays a quarter more out of its taxes.
 
+## Loan sharks
+
+- Villagers, nations and other players ask your company or nation for money. Answer them under Company, Debts.
+- You choose the interest: Fair, Steep or Shark. The greedier you are, the more of them never pay.
+- Whoever does not pay in time is fair game. Guards look away while you collect by force, and there is no bounty. You can also demand the money by talking to them, give them more time, or let it go.
+- Send **loan sharks** (10 glint) to collect from a villager or a player. They are bandits in dark suits, red ties, fedoras and sunglasses.
+- The **Hit list** sends them after one person for a price: anyone nearby, the boss of a rival company, the leader of a nation, or another player. Guards fight back, and you may be caught.
+
+## Corporate wars
+
+- Declare war on any company, including those run by the computer, under Company, Rivals. They can declare war on you too.
+- Build a headquarters and hire contractors, then attack the rival's headquarters or take its buildings one by one. You can also go yourself.
+- Hold their headquarters for 10 seconds to win 40% of their money and half their buildings. Either side can also make peace.
+
+## Uniforms
+
+You are dressed for your role, and can change it under Game, Uniforms. Members of a nation get a soldier uniform in its colours. Company founders get a suit, tie and fedora. Outlaws get a mask. Founders of a nation dress by ideology: President (Democracy), Monarch (Monarchy), Chairman (Commune), Tycoon (Free market), General (Militarism), Chief engineer (Technocracy) or High priest (Faith).
+
 ## Goals
 
 The World, Goals page has a list for nations, companies and outlaws. Each goal pays a reward, and your rank rises as you reach them.
@@ -84,7 +102,7 @@ You cannot teleport for 5 seconds after being hit.
 ## World rules
 
 The host is the player whose browser runs the world: whoever opened it, or whoever took over when they left.
-In Play, World rules, the host can turn these on or off for everyone: overpowered guns, explosions, explosions breaking blocks, cannons, army tanks, boats and planes, raiders, AI attacks on players, twenty-year jumps, teleporting home, outlaws and low gravity.
+In Play, World rules, the host can turn these on or off for everyone: overpowered guns, explosions, explosions breaking blocks, cannons, army tanks, boats and planes, raiders, AI attacks on players, twenty-year jumps, teleporting home, outlaws, debt collecting, corporate wars and low gravity.
 
 ## Controls
 
