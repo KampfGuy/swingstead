@@ -1,0 +1,100 @@
+'use strict';
+const N=192,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=16;
+// id: [name, colour, top colour, glows]
+const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
+  7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
+  13:['Engine','#3f4a5a','#ff9d3b'],14:['Cannon','#2e3346','#555d7a'],15:['Helm','#b8862f','#ffe9a8'],16:['Glint','#59f0c8','#59f0c8',1],17:['Deeprock','#3a3454'],18:['Frostcap','#6b6592','#e9f2ff'],
+  19:['Red cloth','#e2504f'],20:['Blue cloth','#4a7be0'],21:['Gold cloth','#f2b632'],22:['Green cloth','#5bb56a'],23:['Black cloth','#2b2838']};
+const PALETTE=[7,8,9,10,12,3,4,5,6,11,19,20,21,22,23,13,14,15], NATURAL=new Set([1,2,3,4,5,6,16,17,18]);
+const blockCol={};for(const k in BLOCK){const b=BLOCK[k],e=!!b[3];blockCol[k]=[[...hex(b[1]),e],[...hex(b[2]||b[1]),e]];}
+const colorOf=(id,n)=>blockCol[id][n[1]>0?1:0];
+
+let vox=new Uint8Array(N*N*H),seed=1,heights=new Int16Array(N*N);
+const key=(x,y,z)=>x+z*N+y*N*N, inW=(x,y,z)=>x>=0&&z>=0&&y>=0&&x<N&&z<N&&y<H;
+const getB=(x,y,z)=>inW(x,y,z)?vox[x+z*N+y*N*N]:(y>=H?0:17);
+const getSolid=(x,y,z)=>inW(x,y,z)?vox[x+z*N+y*N*N]:(y<0?17:0);
+const rngOf=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const h2=(x,z,s)=>{let h=Math.imul(x,374761393)+Math.imul(z,668265263)+Math.imul(s,1274126177)|0;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296;};
+function vnoise(x,z,s){const i=Math.floor(x),j=Math.floor(z);let f=x-i,g=z-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(h2(i,j,s),h2(i+1,j,s),f),mix(h2(i,j+1,s),h2(i+1,j+1,s),f),g);}
+const fbm=(x,z,s)=>vnoise(x,z,s)*.55+vnoise(x*2.1,z*2.1,s+7)*.3+vnoise(x*4.3,z*4.3,s+13)*.15;
+const SYL=['vel','mor','tani','osk','lume','bri','kesh','dun','ara','pell','yor','sivi','quil','hesta','nim','orru'],END=['ia','mark','stead','or','ane','holt','reach','ey'];
+const inventName=(r=Math.random)=>{const p=a=>a[Math.floor(r()*a.length)],s=p(SYL)+(r()<.4?p(SYL):'')+p(END);return s[0].toUpperCase()+s.slice(1);};
+
+// a village as a list of [x,y,z,block]; y is the floor people stand on
+function villageCells(cx,y,cz,r){const o=[],P=(x,yy,z,b)=>{if(inW(x,yy,z)&&yy>0)o.push([x,yy,z,b]);};
+  for(let a=-11;a<=11;a++)for(let b=-11;b<=11;b++){const d=Math.hypot(a,b);if(d>11.3)continue;for(let k=-4;k<0;k++)P(cx+a,y+k,cz+b,k<-1?2:(d<2.5||Math.abs(a)===Math.abs(b)?4:1));for(let k=0;k<9;k++)P(cx+a,y+k,cz+b,0);}
+  P(cx,y,cz,10);P(cx,y+1,cz,12);const cloth=[19,20,21,22,6];
+  for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const hx=cx+sx*6,hz=cz+sz*6,c=cloth[Math.floor(r()*cloth.length)],wall=r()<.5?7:10;
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(Math.abs(a)+Math.abs(b)===4)continue;const edge=Math.abs(a)===2||Math.abs(b)===2,door=a===-sx*2&&b===0;
+      if(edge)for(let k=0;k<3;k++)if(!(door&&k<2))P(hx+a,y+k,hz+b,k===1&&b===-sz*2&&a===0?9:wall);}
+    for(let t=0;t<3;t++)for(let a=-3+t;a<=3-t;a++)for(let b=-3+t;b<=3-t;b++)if(Math.abs(a)+Math.abs(b)<=5-t*1.5)P(hx+a,y+3+t,hz+b,c);P(hx,y+6,hz,12);}
+  return o;}
+
+function generate(s){seed=s;vox=new Uint8Array(N*N*H);const r=rngOf(s),ht=(x,z)=>{const dx=x-96,dz=z-96,m=Math.max(Math.abs(dx),Math.abs(dz))/96,e=1-clamp((m-.72)/.25,0,1);
+    return Math.floor(clamp(3+(fbm(x/34,z/34,s)*40-10)*e+9*Math.exp(-(dx*dx+dz*dz)/700),2,33));};
+  const set=(x,y,z,b)=>{if(inW(x,y,z)&&y>0)vox[key(x,y,z)]=b;};
+  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const h=ht(x,z);heights[x+z*N]=h;
+    for(let y=0;y<=h;y++)vox[key(x,y,z)]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}
+  const villages=[];for(let t=0;t<900&&villages.length<5;t++){const x=20+Math.floor(r()*(N-40)),z=20+Math.floor(r()*(N-40)),h=ht(x,z);
+    if(h<SEA+1||h>22||Math.hypot(x-96,z-96)<24||villages.some(v=>Math.hypot(v.x-x,v.z-z)<40))continue;
+    if([[9,0],[-9,0],[0,9],[0,-9],[6,6],[-6,-6]].some(([a,b])=>Math.abs(ht(x+a,z+b)-h)>4))continue;villages.push({x,y:h+1,z,name:inventName(r)});}
+  const near=(x,z,d)=>villages.some(v=>Math.hypot(v.x-x,v.z-z)<d);
+  // umbrella-shaped lantern trees with low arms to swing from
+  for(let t=0;t<230;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,14)||Math.hypot(x-96,z-96)<4)continue;
+    for(let k=1;k<=T;k++)set(x,h+k,z,5);const R=2+Math.floor(r()*2);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3)set(x+a,h+T+(d<R-.8?1:0),z+b,6);}
+    const [a,b]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)],k=h+2+Math.floor(r()*(T-3));set(x+a,k,z+b,5);set(x+2*a,k,z+2*b,5);set(x-a*R,h+T-1,z-b*R,12);}
+  // spindles: climbing towers with ledges
+  for(let t=0;t<26;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,15)||Math.hypot(x-96,z-96)<9)continue;
+    for(let k=0;k<T;k++){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])set(x+a,h+k,z+b,3);const q=k%4;if(k>2){const [a,b]=[[2,0],[1,2],[-1,1],[0,-1]][q];set(x+a,h+k,z+b,5);}}
+    for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++)set(x+a,h+T,z+b,1);set(x,h+T+1,z,16);}
+  for(const v of villages)for(const [x,y,z,b] of villageCells(v.x,v.y,v.z,r))set(x,y,z,b);
+  findLamps();return villages;}
+const groundY=(x,z)=>{x=clamp(Math.floor(x),0,N-1);z=clamp(Math.floor(z),0,N-1);for(let y=H-1;y>=0;y--)if(vox[key(x,y,z)])return y+1;return 1;};
+
+// ---------- chunk meshes ----------
+const chunks=new Map();for(let x=0;x<N/CS;x++)for(let z=0;z<N/CS;z++)chunks.set(x+z*64,{x,z,dirty:true,mesh:null});
+const lamps=new Set();function findLamps(){lamps.clear();for(let i=0;i<vox.length;i++)if(vox[i]===12)lamps.add(i);for(const c of chunks.values())c.dirty=true;}
+function setB(x,y,z,b){if(!inW(x,y,z))return;const k0=key(x,y,z),lamp=vox[k0]===12||b===12;vox[k0]=b;if(lamp){if(b===12)lamps.add(k0);else lamps.delete(k0);for(const c of chunks.values())if(Math.abs(c.x*CS+8-x)<18&&Math.abs(c.z*CS+8-z)<18)c.dirty=true;}const cx=x>>4,cz=z>>4,m=(a,c)=>{const k=chunks.get(a+c*64);if(k&&a>=0&&c>=0)k.dirty=true;};m(cx,cz);if((x&15)===0)m(cx-1,cz);if((x&15)===15)m(cx+1,cz);if((z&15)===0)m(cx,cz-1);if((z&15)===15)m(cx,cz+1);}
+let VB=new ArrayBuffer(1<<20),VF,VI,VU,IB=new Uint32Array(1<<16);const views=()=>{VF=new Float32Array(VB);VI=new Int8Array(VB);VU=new Uint8Array(VB);};views();
+const STEP=[1,N*N,N],AOV=[.56,.72,.87,1];
+function meshChunk(cx,cz,top){let nv=0,ni=0;const x0=cx*CS,z0=cz*CS,lo=[x0,0,z0],hi=[x0+CS,top,z0+CS],near=[];
+  for(const k of lamps){const x=k%N,z=Math.floor(k/N)%N;if(x>x0-9&&x<x0+CS+9&&z>z0-9&&z<z0+CS+9)near.push([x+.5,Math.floor(k/N/N)+.5,z+.5]);}
+  const tops=new Int16Array(18*18);for(let a=0;a<18;a++)for(let b=0;b<18;b++){const x=x0+a-1,z=z0+b-1;let y=H-1;if(x<0||z<0||x>=N||z>=N)y=0;else{let k=x+z*N+y*N*N;while(y>0&&!vox[k]){y--;k-=N*N;}}tops[a+b*18]=y;}
+  const p=[0,0,0],q=[0,0,0],ao=[3,3,3,3],cd=[[-1,-1],[1,-1],[1,1],[-1,1]],pr=[0,0,0,0];let rid=0,rsh=0,ra0=0,ra1=0,ra2=0,ra3=0,rst=0;
+  const quad=(F,at,st,ln,id,sh,lit)=>{if((nv+4)*20>VB.byteLength){const o=VU;VB=new ArrayBuffer(VB.byteLength*2);views();VU.set(o);}if(ni+6>IB.length){const o=IB;IB=new Uint32Array(IB.length*2);IB.set(o);}
+    const m=F.m,n=F.n,col=colorOf(id,n),o=[at[0],at[1],at[2]];o[m]=st;for(let i=0;i<3;i++)if(n[i]>0)o[i]++;
+    for(let c=0;c<4;c++){const uu=c===1||c===2?1:0,vv=c>1?1:0,w=o.slice();w[F.u]+=uu*(F.u===m?ln:1);w[F.v]+=vv*(F.v===m?ln:1);const f=nv*5,b=nv*20,k=col[3]?1:AOV[ao[c]]*(sh?.7:1);VF[f]=w[0];VF[f+1]=w[1];VF[f+2]=w[2];VI[b+12]=n[0]*127;VI[b+13]=n[1]*127;VI[b+14]=n[2]*127;
+      let L=0;if(lit)for(const l of near){const dx=l[0]-w[0],dy=l[1]-w[1],dz=l[2]-w[2],d=Math.hypot(dx,dy,dz);if(d<8.5){const t=1-d/8.5,v=t*t*(.45+.55*Math.max(0,(dx*n[0]+dy*n[1]+dz*n[2])/(d||1)))*AOV[ao[c]]*1.35;if(v>L)L=v;}}
+      VI[b+15]=Math.min(127,L*127);for(let j=0;j<3;j++)VU[b+16+j]=col[j]*k*255;VU[b+19]=col[3]?0:255;nv++;}
+    const s=nv-4,flip=ao[0]+ao[2]<ao[1]+ao[3]?1:0;IB[ni++]=s+flip;IB[ni++]=s+1+flip;IB[ni++]=s+(2+flip)%4;IB[ni++]=s+flip;IB[ni++]=s+(2+flip)%4;IB[ni++]=s+(3+flip)%4;};
+  for(const F of FACES){const m=F.m,[a,b]=[0,1,2].filter(i=>i!==m),n=F.n,nk=n[0]*STEP[0]+n[1]*STEP[1]+n[2]*STEP[2],na=n[0]?0:n[1]?1:2,ns=n[na];
+    for(p[a]=lo[a];p[a]<hi[a];p[a]++)for(p[b]=lo[b];p[b]<hi[b];p[b]++){rid=0;p[m]=lo[m];let k=p[0]+p[2]*N+p[1]*N*N;const end=()=>{if(rid){ao[0]=ra0;ao[1]=ra1;ao[2]=ra2;ao[3]=ra3;quad(F,p,rst,p[m]-rst,rid,rsh,false);rid=0;}};
+      for(let i=lo[m];i<hi[m];i++,k+=STEP[m]){p[m]=i;const id=vox[k];if(!id){end();continue;}const w=p[na]+ns;let o;if(w<0)o=17;else if(na===1)o=w>=H?0:vox[k+nk];else o=w>=N?17:vox[k+nk];if(o){end();continue;}
+        q[0]=p[0]+n[0];q[1]=p[1]+n[1];q[2]=p[2]+n[2];const sh=q[1]<tops[q[0]-x0+1+(q[2]-z0+1)*18]?1:0;
+        for(let c=0;c<4;c++){const su=cd[c][0],sv=cd[c][1],x=q[0],y=q[1],z=q[2];q[F.u]+=su;const A=getB(q[0],q[1],q[2])?1:0;q[F.v]+=sv;const C=getB(q[0],q[1],q[2])?1:0;q[F.u]-=su;const B=getB(q[0],q[1],q[2])?1:0;q[0]=x;q[1]=y;q[2]=z;pr[c]=A&&B?0:3-A-B-C;}
+        let lit=false;for(const l of near)if(Math.abs(l[0]-p[0])<9.5&&Math.abs(l[1]-p[1])<9.5&&Math.abs(l[2]-p[2])<9.5){lit=true;break;}
+        const flat=F.u===m?pr[0]===pr[1]&&pr[3]===pr[2]:pr[0]===pr[3]&&pr[1]===pr[2];
+        if(lit||!flat){end();ao[0]=pr[0];ao[1]=pr[1];ao[2]=pr[2];ao[3]=pr[3];quad(F,p,i,1,id,sh,lit);continue;}
+        if(rid!==id||rsh!==sh||ra0!==pr[0]||ra1!==pr[1]||ra2!==pr[2]||ra3!==pr[3]){end();rid=id;rsh=sh;ra0=pr[0];ra1=pr[1];ra2=pr[2];ra3=pr[3];rst=i;}}
+      p[m]=hi[m];end();}}
+  return upload(VB.slice(0,nv*20),IB.slice(0,ni));}
+// Rebuild changed chunks, nearest first, within a time budget so frames stay smooth.
+function remesh(ms,at){const d=[];for(const c of chunks.values())if(c.dirty){c.q=Math.hypot(c.x*CS+8-at[0],c.z*CS+8-at[2]);d.push(c);}if(!d.length)return;d.sort((a,b)=>a.q-b.q);const t0=performance.now();
+  for(const c of d){c.dirty=false;freeMesh(c.mesh);const x=c.x*CS,z=c.z*CS;let top=1;for(let y=H-1;y>0&&top===1;y--)for(let k=0;k<256;k++)if(vox[key(x+(k&15),y,z+(k>>4))]){top=y+1;break;}
+    c.mesh=meshChunk(c.x,c.z,top);c.mesh.box={c:[x+8,top/2,z+8],r:Math.hypot(8,8,top/2)};if(performance.now()-t0>ms)break;}}
+
+// ---------- machines as solid ground ----------
+let DECKS=[];const ck=(x,y,z)=>(x+64)*16384+(y+64)*128+z+64;
+function entBox(x0,y0,z0,x1,y1,z1){for(const e of DECKS){const c=Math.cos(-e.p[3]),s=Math.sin(-e.p[3]),nx=Math.ceil((x1-x0)/.6),ny=Math.ceil((y1-y0)/.6),nz=Math.ceil((z1-z0)/.6);
+    for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++){const x=x0+(x1-x0)*i/nx-e.p[0],z=z0+(z1-z0)*k/nz-e.p[2],lx=Math.round(x*c+z*s),lz=Math.round(-x*s+z*c);for(let j=0;j<=ny;j++)if(e.solid.has(ck(lx,Math.round(y0+(y1-y0)*j/ny-e.p[1]),lz)))return e;}}return null;}
+// ---------- queries ----------
+function boxSolid(x0,y0,z0,x1,y1,z1){for(let y=Math.floor(y0);y<=Math.floor(y1);y++)for(let z=Math.floor(z0);z<=Math.floor(z1);z++)for(let x=Math.floor(x0);x<=Math.floor(x1);x++)if(getSolid(x,y,z))return true;return DECKS.length>0&&!!entBox(x0,y0,z0,x1,y1,z1);}
+const handSolid=(p,r=.07)=>boxSolid(p[0]-r,p[1]-r,p[2]-r,p[0]+r,p[1]+r,p[2]+r);
+const bodySolid=(p,dn)=>boxSolid(p[0]-.24,p[1]-dn,p[2]-.24,p[0]+.24,p[1]+.16,p[2]+.24);
+function moveBody(p,d,dn){const o=p.slice(),hit=[false,false,false],n=Math.max(1,Math.ceil(len(d)/.2));
+  if(bodySolid(o,dn)){for(let i=0;i<12&&bodySolid(o,dn);i++)o[1]+=.1;return {p:o,hit:[true,true,true]};}
+  for(let s=0;s<n;s++)for(const a of [1,0,2]){if(hit[a])continue;const k=o[a];o[a]+=d[a]/n;if(bodySolid(o,dn)){o[a]=k;hit[a]=true;}}return {p:o,hit};}
+function sweepHand(from,to){if(handSolid(from))return {p:from.slice(),hit:false,stuck:true};const d=sub(to,from),n=clamp(Math.ceil(len(d)/.04),1,80);let p=from;
+  for(let i=1;i<=n;i++){const q=add(from,mul(d,i/n));if(handSolid(q)){let n=null,big=-1;for(let a=0;a<3;a++){const t=p.slice();t[a]=q[a];const v=Math.abs(d[a])+(handSolid(t)?100:0);if(v>big){big=v;n=[0,0,0];n[a]=d[a]>0?-1:1;}}return {p,hit:true,n};}p=q;}return {p,hit:false};}
+function raycast(o,d,max){let x=Math.floor(o[0]),y=Math.floor(o[1]),z=Math.floor(o[2]),n=[0,0,0];const st=d.map(v=>v>0?1:-1),dt=d.map(v=>Math.abs(1/(v||1e-9))),c=[x,y,z],tm=[0,1,2].map(i=>(st[i]>0?c[i]+1-o[i]:o[i]-c[i])*dt[i]);let t=0;
+  while(t<=max){if(inW(...c)&&vox[key(...c)])return {c:c.slice(),n,t,b:vox[key(...c)]};const a=tm[0]<tm[1]?(tm[0]<tm[2]?0:2):(tm[1]<tm[2]?1:2);c[a]+=st[a];t=tm[a];tm[a]+=dt[a];n=[0,0,0];n[a]=-st[a];}return null;}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swingstead</title>
+<style>
+:root{--ink:#241a3b;--cream:#fff3df;--coral:#ff9d7a;--teal:#2f9c8b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#f6b8a0;font:500 18px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink)}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#start{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:6vh 7vw;background:linear-gradient(90deg,#1b1433e6,#1b1433b0 min(60%,34em),#1b143300 max(100%,60em));color:var(--cream)}
+h1{margin:0;font-size:clamp(52px,10vw,120px);font-weight:850;letter-spacing:-.045em;line-height:.95}#start p{margin:0;max-width:26em}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 26px;cursor:pointer;background:#fff3df;color:var(--ink)}
+#play{font-size:32px;padding:22px 64px;background:var(--coral);margin-top:14px}.row{display:flex;flex-wrap:wrap;gap:12px}
+#mic[aria-pressed=true]{background:var(--teal);color:#fff}button:hover{filter:brightness(1.07)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:4px solid #ffd76a;outline-offset:3px}
+#start .note{font-size:15px;opacity:.85}#err{color:#ffc9ba;font-weight:650;min-height:1.5em}[hidden]{display:none!important}
+#hud{position:fixed;left:16px;bottom:14px;background:#241a3bcc;color:var(--cream);padding:9px 15px;border-radius:12px;white-space:pre-wrap;font-size:15px;pointer-events:none;max-width:70vw}
+#toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#241a3be0;color:var(--cream);padding:10px 20px;border-radius:12px;pointer-events:none;max-width:90vw}
+#dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #241a3b88;pointer-events:none}
+#menu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,131vh,1000px);border-radius:20px;cursor:pointer}
+#vr2{position:fixed;right:14px;top:14px}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="dot" hidden></div><div id="hud" hidden></div><div id="toast" role="status" hidden></div><button id="vr2" hidden>Enter VR</button>
+<main id="start"><h1>Swingstead</h1><p>Swing by your arms, build block by block, and raise a nation with your friends.</p>
+<button id="play">Play</button>
+<div class="row"><button id="mic" aria-pressed="false">Turn on voice chat</button><button id="flat" hidden>Play on this screen</button></div>
+<p class="note">Turn voice on here, before you enter VR. It is never recorded.</p><p class="note" id="direct" hidden>Online play connects players directly, so others in your world can technically see your internet address. Use a private code to play only with friends.</p><p id="err" role="alert"></p></main>
+<script src="core.js"></script><script src="world.js"></script><script src="game.js"></script><script src="voice.js"></script><script src="net.js"></script><script src="lobby.js"></script>
+</body></html>
