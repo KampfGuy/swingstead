@@ -8,17 +8,19 @@ You land on a small island with a computer. Poke its screen, or point at it and 
 
 - **Play:** join a public lobby (10 players each).
 - **Private:** type a friend's code, or make a new world and share its code (16 players).
-- **Name** and **Fur:** change how others see you.
+- **Name** and **Look:** change your name, fur and hat.
 
 ## Moving
 
-Push off the ground to run and jump. The ground never holds your hands, and you glide up single block steps.
+Push off the ground to run and jump. The ground never holds your hands, and running at a single block step carries you up it.
 Hold your hands still on the ground to stop. Walls two blocks or taller do hold: press a hand on one to hang, and pull down hand after hand to climb. Pull your hand away to let go. Shove hard with both hands to kick away from a wall.
+
+**Swimming:** sweep your hands back through the water, or just push the left stick. Swim at a shore to climb out.
 
 ### One-handed play
 
 In Settings, set **VR hands** to Left only or Right only. Pushes get stronger, and when you let go of a wall you hang on for a moment while you reach for the next hold.
-Trigger uses your tool, grip breaks blocks, clicking the stick boards machines and talks to villagers. The stick drives. In a plane, hold the grip and push the stick up or down to climb or dive.
+Trigger uses your tool, grip breaks blocks, clicking the stick boards machines and talks to villagers. The stick drives, and swims when you are in water. In a plane, hold the grip and push the stick up or down to climb or dive.
 
 ## The world
 
@@ -31,6 +33,7 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 ## Nations
 
 - Pick an **ideology**. Each one changes income, prices, how fast people return or how content your villages are. Villages like rulers who share their favourite.
+- The founder can **rename** the nation at any time.
 - Set **taxes**. High taxes pay more but make villages unhappy.
 - **Rebellions:** unhappy villages throw their rulers out, and several rebel villages can unite as a new nation. Hold feasts to calm yours, or pay to stir up someone else's.
 - Design your **flag** from 14 patterns, 12 emblems and four colours, or draw on it.
@@ -39,12 +42,29 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 ## Companies and jobs
 
 - Found a **company** instead of a nation, or run both. Open shops, mines, factories, shipyards and air depots in villages, join them with trade routes, hire guards and buy out rivals.
+- Build a **headquarters** where you stand (60 glint) and raise it twice. Each level adds 15% income.
+- A headquarters can hire a **private army** of contractors and tanks. Send them to guard villages or fight for other nations for pay, or attack for yourself. What they capture joins your nation. Without a nation, they bring home the loot.
 - Take **jobs** from the World page: carry parcels, drive off bandits or build in a village.
 
 ## Twenty years later
 
 If you are knocked out while you are alone in a world, 20 years pass. Nations rise and fall, villages rebel, burn or grow walls, and a report shows whether your nation and company survived.
-With other players there, you simply start again nearby.
+With other players there, you simply wake up at home.
+
+## Home base
+
+The Home page in the menu teleports you home. Home is your first village or your headquarters, unless you pick a spot of your own.
+You cannot teleport for 5 seconds after being hit.
+
+## World rules
+
+The host is the player whose browser runs the world: whoever opened it, or whoever took over when they left.
+In Play, World rules, the host can turn these on or off for everyone: overpowered guns, explosions, explosions breaking blocks, cannons, army tanks, boats and planes, raiders, AI attacks on players, twenty-year jumps, teleporting home, silly events and low gravity.
+
+## Silly things
+
+Hats, honking and confetti are on the Fun page. There is a pie thrower, an angry goose launcher, a bubble gun, bouncy jelly blocks, a bathtub, a banana boat and a flying sofa.
+
 ## Controls
 
 | Action | VR | Keyboard and mouse |
@@ -53,6 +73,7 @@ With other players there, you simply start again nearby.
 | Turn | Right stick left/right | Mouse |
 | Change block | Right stick up/down while building | Mouse wheel |
 | Microphone | Click left stick | V |
+| Honk | Fun page | H |
 | Place a block, fire, launch | Right trigger | Left click |
 | Break a block | Right grip | Right click |
 | Board a machine, talk to a villager | Left trigger | E |
