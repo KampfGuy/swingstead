@@ -2,7 +2,7 @@
 // Voice chat and ambience. Voice goes through the game server; nothing is recorded.
 // Packet to server:   [1, channel, codec, loudness, ...audio]
 // Packet from server: [speaker id (4 bytes), channel, codec, loudness, ...audio]
-const SET=Object.assign({turn:30,vig:true,hand:'both',vol:.8,voice:1},store.get('set',{})), saveSet=()=>store.set('set',SET);
+const SET=Object.assign({turn:30,vig:true,hand:'both',vol:.8,voice:1,music:.8,gfx:'auto'},store.get('set',{})), saveSet=()=>store.set('set',SET);
 const CH=['Nearby','Nation radio','Everyone'];
 const VO={ready:false,live:false,opus:false,ch:0,level:0,talk:false,muted:new Set(),peers:new Map(),pre:[],hang:0,floor:.004,ts:0,sent:0};
 const OPUS={codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:28000};

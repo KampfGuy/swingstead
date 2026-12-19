@@ -4,9 +4,11 @@ const N=1024,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
 const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
   7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
   13:['Engine','#3f4a5a','#ff9d3b'],14:['Cannon','#2e3346','#555d7a'],15:['Helm','#b8862f','#ffe9a8'],16:['Glint','#59f0c8','#59f0c8',1],17:['Deeprock','#3a3454'],18:['Frostcap','#6b6592','#e9f2ff'],
-  19:['Red cloth','#e2504f'],20:['Blue cloth','#4a7be0'],21:['Gold cloth','#f2b632'],22:['Green cloth','#5bb56a'],23:['Black cloth','#2b2838'],24:['Bouncy jelly','#e88fc0','#ffb3dd'],25:['Cheese','#ffcf4a','#ffe08a']};
-const PALETTE=[7,8,9,10,12,3,4,5,6,11,19,20,21,22,23,24,25,13,14,15], NATURAL=new Set([1,2,3,4,5,6,16,17,18]);
-const blockCol={};for(const k in BLOCK){const b=BLOCK[k],e=!!b[3];blockCol[k]=[[...hex(b[1]),e],[...hex(b[2]||b[1]),e]];}
+  19:['Red cloth','#e2504f'],20:['Blue cloth','#4a7be0'],21:['Gold cloth','#f2b632'],22:['Green cloth','#5bb56a'],23:['Black cloth','#2b2838'],24:['Rose cloth','#e88fc0'],25:['Amber brick','#ffcf4a'],26:['Sandbags','#c9b183'],27:['Duckboard','#8b6a4a']};
+const PALETTE=[7,8,9,10,12,3,4,5,6,11,19,20,21,22,23,26,27,13,14,15], NATURAL=new Set([1,2,3,4,5,6,16,17,18]);
+// How each block is textured: 1 grass, 2 soil, 3 stone, 4 sand, 5 bark, 6 leaves, 7 planks, 8 metal, 9 brick, 10 cloth, 11 glass, 12 sandbags.
+const MAT={1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:11,10:9,11:10,13:8,14:8,15:7,17:3,18:4,19:10,20:10,21:10,22:10,23:10,24:10,25:9,26:12,27:7};
+const blockCol={};for(const k in BLOCK){const b=BLOCK[k],e=b[3]?true:-(MAT[k]||0);blockCol[k]=[[...hex(b[1]),e],[...hex(b[2]||b[1]),e]];}
 const colorOf=(id,n)=>blockCol[id][n[1]>0?1:0];
 
 let vox=new Uint8Array(N*N*H),seed=1,heights=new Int16Array(N*N);
@@ -88,9 +90,9 @@ function meshChunk(cx,cz,top){let nv=0,ni=0;const x0=cx*CS,z0=cz*CS,lo=[x0,0,z0]
   const p=[0,0,0],q=[0,0,0],ao=[3,3,3,3],cd=[[-1,-1],[1,-1],[1,1],[-1,1]],pr=[0,0,0,0];let rid=0,rsh=0,ra0=0,ra1=0,ra2=0,ra3=0,rst=0;
   const quad=(F,at,st,ln,id,sh,lit)=>{if((nv+4)*20>VB.byteLength){const o=VU;VB=new ArrayBuffer(VB.byteLength*2);views();VU.set(o);}if(ni+6>IB.length){const o=IB;IB=new Uint32Array(IB.length*2);IB.set(o);}
     const m=F.m,n=F.n,col=colorOf(id,n),o=[at[0],at[1],at[2]];o[m]=st;for(let i=0;i<3;i++)if(n[i]>0)o[i]++;
-    for(let c=0;c<4;c++){const uu=c===1||c===2?1:0,vv=c>1?1:0,w=o.slice();w[F.u]+=uu*(F.u===m?ln:1);w[F.v]+=vv*(F.v===m?ln:1);const f=nv*5,b=nv*20,k=col[3]?1:AOV[ao[c]]*(sh?.7:1);VF[f]=w[0];VF[f+1]=w[1];VF[f+2]=w[2];VI[b+12]=n[0]*127;VI[b+13]=n[1]*127;VI[b+14]=n[2]*127;
+    for(let c=0;c<4;c++){const uu=c===1||c===2?1:0,vv=c>1?1:0,w=o.slice();w[F.u]+=uu*(F.u===m?ln:1);w[F.v]+=vv*(F.v===m?ln:1);const f=nv*5,b=nv*20,k=col[3]===true?1:AOV[ao[c]]*(sh?.7:1);VF[f]=w[0];VF[f+1]=w[1];VF[f+2]=w[2];VI[b+12]=n[0]*127;VI[b+13]=n[1]*127;VI[b+14]=n[2]*127;
       let L=0;if(lit)for(const l of near){const dx=l[0]-w[0],dy=l[1]-w[1],dz=l[2]-w[2],d=Math.hypot(dx,dy,dz);if(d<8.5){const t=1-d/8.5,v=t*t*(.45+.55*Math.max(0,(dx*n[0]+dy*n[1]+dz*n[2])/(d||1)))*AOV[ao[c]]*1.35;if(v>L)L=v;}}
-      VI[b+15]=Math.min(127,L*127);for(let j=0;j<3;j++)VU[b+16+j]=col[j]*k*255;VU[b+19]=col[3]?0:255;nv++;}
+      VI[b+15]=Math.min(127,L*127);for(let j=0;j<3;j++)VU[b+16+j]=col[j]*k*255;VU[b+19]=col[3]===true?0:255+col[3];nv++;}
     const s=nv-4,flip=ao[0]+ao[2]<ao[1]+ao[3]?1:0;IB[ni++]=s+flip;IB[ni++]=s+1+flip;IB[ni++]=s+(2+flip)%4;IB[ni++]=s+flip;IB[ni++]=s+(2+flip)%4;IB[ni++]=s+(3+flip)%4;};
   for(const F of FACES){const m=F.m,[a,b]=[0,1,2].filter(i=>i!==m),n=F.n,nk=n[0]*STEP[0]+n[1]*STEP[1]+n[2]*STEP[2],na=n[0]?0:n[1]?1:2,ns=n[na];
     for(p[a]=lo[a];p[a]<hi[a];p[a]++)for(p[b]=lo[b];p[b]<hi[b];p[b]++){rid=0;p[m]=lo[m];let k=p[0]+p[2]*N+p[1]*N*N;const end=()=>{if(rid){ao[0]=ra0;ao[1]=ra1;ao[2]=ra2;ao[3]=ra3;quad(F,p,rst,p[m]-rst,rid,rsh,false);rid=0;}};
@@ -102,6 +104,11 @@ function meshChunk(cx,cz,top){let nv=0,ni=0;const x0=cx*CS,z0=cz*CS,lo=[x0,0,z0]
         if(lit||!flat){end();ao[0]=pr[0];ao[1]=pr[1];ao[2]=pr[2];ao[3]=pr[3];quad(F,p,i,1,id,sh,lit);continue;}
         if(rid!==id||rsh!==sh||ra0!==pr[0]||ra1!==pr[1]||ra2!==pr[2]||ra3!==pr[3]){end();rid=id;rsh=sh;ra0=pr[0];ra1=pr[1];ra2=pr[2];ra3=pr[3];rst=i;}}
       p[m]=hi[m];end();}}
+  // Grass tufts and flowers on open ground. They sway in the wind and never block anything.
+  const pv=(x,y,z,c,k,mt)=>{const f=nv*5,b=nv*20;VF[f]=x;VF[f+1]=y;VF[f+2]=z;VI[b+12]=0;VI[b+13]=127;VI[b+14]=0;VI[b+15]=0;for(let j=0;j<3;j++)VU[b+16+j]=c[j]*k*255;VU[b+19]=255-mt;return nv++;},tri=(a,b,c)=>{IB[ni++]=a;IB[ni++]=b;IB[ni++]=c;IB[ni++]=a;IB[ni++]=c;IB[ni++]=b;};
+  for(let b=0;b<16;b++)for(let a=0;a<16;a++){const x=x0+a,z=z0+b,y=tops[a+1+(b+1)*18],q=h2(x,z,seed+5);if(q>.2||y+1>=H||vox[x+z*N+y*N*N]!==1)continue;while((nv+30)*20>VB.byteLength){const o=VU;VB=new ArrayBuffer(VB.byteLength*2);views();VU.set(o);}while(ni+60>IB.length){const o=IB;IB=new Uint32Array(IB.length*2);IB.set(o);}
+    const r=h2(x,z,seed+6),X=x+.3+r*.4,Z=z+.3+h2(x,z,seed+7)*.4,Y=y+1,G1=[.17,.52,.47],G2=[.42,.8,.66];if(q<.155)for(let i=0;i<5;i++){const t=i*1.26+r*6,w=.07,h=.28+.3*h2(x+i,z,seed+8),bx=X+Math.cos(t)*.12,bz=Z+Math.sin(t)*.12;tri(pv(bx-Math.sin(t)*w,Y,bz+Math.cos(t)*w,G1,1,13),pv(bx+Math.sin(t)*w,Y,bz-Math.cos(t)*w,G1,1,13),pv(bx+Math.cos(t)*.2,Y+h,bz+Math.sin(t)*.2,G2,1,14));}
+    else{const h=.34+r*.2,c=[[1,.82,.45],[.96,.62,.72],[.98,.95,.88],[.72,.62,.98]][Math.floor(r*3.99)];tri(pv(X-.025,Y,Z,G1,1,13),pv(X+.025,Y,Z,G1,1,13),pv(X,Y+h,Z,G1,1,14));for(let i=0;i<4;i++){const t=i*1.57+r*6,u=t+.6;tri(pv(X,Y+h-.03,Z,c,.7,14),pv(X+Math.cos(t)*.13,Y+h+.05,Z+Math.sin(t)*.13,c,1,14),pv(X+Math.cos(u)*.13,Y+h+.05,Z+Math.sin(u)*.13,c,1,14));}}}
   return upload(VB.slice(0,nv*20),IB.slice(0,ni));}
 // Rebuild changed chunks, nearest first, within a time budget so frames stay smooth.
 function remesh(ms,at){const d=[];for(const c of chunks.values()){c.q=Math.hypot(c.x*CS+8-at[0],c.z*CS+8-at[2]);if(c.q>Q.far+70){if(c.mesh){freeMesh(c.mesh);c.mesh=null;c.dirty=true;}}else if(c.dirty&&c.q<Q.far+24)d.push(c);}if(!d.length)return;d.sort((a,b)=>a.q-b.q);const t0=performance.now();

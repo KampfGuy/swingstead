@@ -1,7 +1,7 @@
 'use strict';
 // The cove: a small island you land on after pressing Play, with a computer for choosing
 // a name, a fur colour and a world. Nothing here is sent to other players.
-const ME={hat:store.get('hat',0),name:store.get('name','')||'Tuff'+(100+Math.floor(Math.random()*900)),color:store.get('color','#ff9966')};
+const ME={name:store.get('name','')||'Tuff'+(100+Math.floor(Math.random()*900)),color:store.get('color','#ff9966')};
 const C={page:'Play',code:'',name:ME.name,msg:'',list:[],online:0,cur:null,btn:[],dirty:true,at:0,kb:false,poke:[false,false],ask:'',
   recent:store.get('codes',[]),tex:makeTex(1200,750),pos:[96.5,15.15,90.22],w:2.4,h:1.5,polled:0};
 store.set('name',ME.name);
@@ -18,11 +18,11 @@ function buildCove(){vox=new Uint8Array(N*N*H);const F=13,set=(x,y,z,b)=>{if(inW
   for(let i=0;i<5;i++)for(const a of [0,1])for(const b of [0,1])set(90+i*3+a,F+3+i,103+b+(i&1)*2,7);findLamps();}
 
 function enterHub(){if(ws&&ws.readyState===1)send({t:'hub'});G.hub=true;G.joined=true;G.room='';G.id=0;G.mode='';G.ids=[];G.nations=[];G.villages=[];G.shots=[];for(const id of [...VO.peers.keys()])dropPeer(id);G.players.clear();for(const e of G.ents.values())freeMesh(e.mesh);G.ents.clear();G.units.clear();G.cap=null;
-  addPlayer({id:0,name:ME.name,color:ME.color,hat:ME.hat,nat:0});P.ent=P.deck=P.sit=null;M.open=false;M.tex.c.hidden=true;C.page='Play';C.msg='';C.ask='';C.polled=0;C.dirty=true;G.toastT=0;buildCove();respawn();P.yaw=0;P.pitch=0;remesh(500,P.tele);
+  addPlayer({id:0,name:ME.name,color:ME.color,nat:0});P.ent=P.deck=P.sit=null;M.open=false;M.tex.c.hidden=true;C.page='Play';C.msg='';C.ask='';C.polled=0;C.dirty=true;G.toastT=0;buildCove();respawn();P.yaw=0;P.pitch=0;remesh(500,P.tele);
   $('start').hidden=true;$('hud').hidden=$('dot').hidden=false;$('toast').hidden=true;setVRButton();hudKey='';}
 
 // ---------- joining ----------
-const hello=o=>send({t:'hello',name:ME.name,color:ME.color,hat:ME.hat,uid,opus:VO.opus,...o});
+const hello=o=>send({t:'hello',name:ME.name,color:ME.color,uid,opus:VO.opus,...o});
 function join(o){if(!ws||ws.readyState!==1){C.msg='The game server is not answering. Is its window open on the PC?';C.dirty=true;return;}C.ask='';C.msg='Joining...';C.dirty=true;hello(o);}
 const joinPublic=room=>join({pub:true,room:room||''});
 const joinCode=(code,create)=>{code=code.toUpperCase().trim();if(code.length<3){C.msg='A code has at least 3 letters or numbers.';C.dirty=true;return;}C.code=code;join({pub:false,room:code,create:!!create});};
@@ -48,7 +48,8 @@ function drawComputer(){const g=C.tex.g;C.btn=[];C.dirty=false;C.at=now();g.fill
     keys(294,c=>{if(C.code.length<12)C.code+=c;},()=>{C.code=C.code.slice(0,-1);});say(655);}
   if(C.page==='Name'){text('Your name',310,62,42,800);g.fillStyle='#0f1a2b';g.beginPath();g.roundRect(310,100,600,90,14);g.fill();text(C.name+(C.kb&&Math.floor(now()*2)%2?'|':''),334,147,48,800,'#fff',560);btn('Save',926,100,238,90,()=>{const n=C.name.trim();if(!n){C.msg='Type a name first.';return;}ME.name=n;store.set('name',n);G.players.get(0).name=n;C.kb=false;C.msg='Saved. Others will see you as '+n+'.';},{bg:'#ff9d7a',z:34});
     keys(294,c=>{if(C.name.length<16)C.name+=C.name===''||C.name.endsWith(' ')?c:c.toLowerCase();},()=>{C.name=C.name.slice(0,-1);});btn('Space',310,208,300,62,()=>{if(C.name&&C.name.length<16)C.name+=' ';},{z:27});btn('Clear',626,208,200,62,()=>{C.name='';},{z:27});say(655);}
-  if(C.page==='Look'){text('Fur and hat',310,62,42,800);text('The figure beside this computer shows how you look.',310,112,26,500,'#b9cbd6');FUR.forEach((c,i)=>btn('',310+i%12*71,140+Math.floor(i/12)*88,62,80,()=>{ME.color=c;store.set('color',c);G.players.get(0).color=c;},{bg:c,ring:ME.color===c}));HATS.forEach((h,i)=>btn(h,310+i%6*143,506+Math.floor(i/6)*76,136,68,()=>setHat(i),{on:ME.hat===i,z:22}));text('Saved as you choose.',310,700,25,500,'#b9cbd6');}
+  if(C.page==='Look'){text('Fur colour',310,62,42,800);text('The figure beside this computer shows how you look.',310,112,26,500,'#b9cbd6');FUR.forEach((c,i)=>btn('',310+i%12*71,150+Math.floor(i/12)*104,62,94,()=>{ME.color=c;store.set('color',c);G.players.get(0).color=c;},{bg:c,ring:ME.color===c}));
+text('Saved as you choose.',310,610,25,500,'#b9cbd6');}
   C.tex.up();}
 function clickComputer(at){const b=C.btn.find(b=>at[0]>=b.x&&at[0]<=b.x+b.w&&at[1]>=b.y&&at[1]<=b.y+b.h);if(!b)return;snd(660,880,.06,.1);pulse(.5,25);b.fn();C.dirty=true;}
 
@@ -66,7 +67,7 @@ addEventListener('keydown',e=>{if(!G.hub||!C.kb||M.open||xr)return;const f=C.pag
 function drawHub(){const p=C.pos,brass=[.78,.58,.28],dk=[.2,.22,.34];putTex(C.tex,trs(p,Y0,[C.w,C.h,1]));put(SHAPE.cube,trs(add(p,[0,0,-.13]),Y0,[C.w+.18,C.h+.18,.2]),dk);
   for(const s of [-1,1]){put(SHAPE.tube,beam(add(p,[s*(C.w/2+.06),-.95,-.04]),add(p,[s*(C.w/2+.06),.86,-.04]),.06),brass);put(SHAPE.ball,trs(add(p,[s*(C.w/2+.06),.93,-.04]),Y0,.2),[1,.85,.45],1);}
   for(const s of [-1,1])put(SHAPE.tube,beam(add(p,[-C.w/2-.06,s*.8,-.04]),add(p,[C.w/2+.06,s*.8,-.04]),.04),brass);const t=now();put(SHAPE.tube,beam(add(p,[.7,.8,-.2]),add(p,[.7,1.6,-.2]),.03),brass);const q=qmul(qYaw(t*.5),qPitch(-.9));put(SHAPE.cone,trs(add(p,[.7,1.7,-.2]),q,[.6,.16,.6]),[.92,.88,.8]);put(SHAPE.ball,trs(add(add(p,[.7,1.7,-.2]),qrot(q,[0,.16,0])),Y0,.09),[.35,1,.8],1);
-  const h=[99.5,15.72+Math.sin(t*1.6)*.015,90.5],w=Math.sin(t*3)*.1;drawTuff(h,qYaw(Math.PI),[add(h,[.42,-.12+w,.3]),add(h,[-.4,-.35,.3])],hex(ME.color),{hat:ME.hat});putTex(label(ME.name),trs(add(h,[0,.72,0]),Y0,[1.1,.206,1]));
+  const h=[99.5,15.72+Math.sin(t*1.6)*.015,90.5],w=Math.sin(t*3)*.1;drawTuff(h,qYaw(Math.PI),[add(h,[.42,-.12+w,.3]),add(h,[-.4,-.35,.3])],hex(ME.color),{});putTex(label(ME.name),trs(add(h,[0,.72,0]),Y0,[1.1,.206,1]));
   if(xr&&C.hit)put(SHAPE.tube,beam(I.o,C.hit,.005),[1,.84,.42],1);if(C.hit)put(SHAPE.ball,trs(C.hit,Y0,.03),[1,.84,.42],1);}
 
 // ---------- main menu ----------

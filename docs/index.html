@@ -11,17 +11,22 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 26p
 #play{font-size:32px;padding:22px 64px;background:var(--coral);margin-top:14px}.row{display:flex;flex-wrap:wrap;gap:12px}
 #mic[aria-pressed=true]{background:var(--teal);color:#fff}button:hover{filter:brightness(1.07)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:4px solid #ffd76a;outline-offset:3px}
 #start .note{font-size:15px;opacity:.85}#err{color:#ffc9ba;font-weight:650;min-height:1.5em}[hidden]{display:none!important}
-#hud{position:fixed;left:16px;bottom:14px;background:#241a3bcc;color:var(--cream);padding:9px 15px;border-radius:12px;white-space:pre-wrap;font-size:15px;pointer-events:none;max-width:70vw}
-#toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#241a3be0;color:var(--cream);padding:10px 20px;border-radius:12px;pointer-events:none;max-width:90vw}
-#dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #241a3b88;pointer-events:none}
-#menu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,131vh,1000px);border-radius:20px;cursor:pointer}
+#hudw{position:fixed;left:18px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+#hud{background:#161d30c9;color:#f4f1e6;padding:8px 14px;border-radius:8px;white-space:pre-wrap;font-size:14px;max-width:70vw}
+#vit{display:flex;align-items:center;gap:12px;color:#f4f1e6;font-weight:750;font-size:22px;text-shadow:0 1px 3px #161d30}
+#hpb{width:230px;height:14px;background:#161d30c9;border-radius:4px;overflow:hidden;padding:2px}#hpi{display:block;height:100%;width:100%;border-radius:3px;transition:width .2s}#amo{margin-left:10px;font-variant-numeric:tabular-nums}
+#goal{position:fixed;left:18px;top:18px;max-width:270px;background:#161d30c9;color:#f4f1e6;border-left:4px solid #ffcf6b;padding:9px 14px;font-size:15px;line-height:1.35;pointer-events:none}#goal b{display:block;color:#ffcf6b;font-size:13px}
+#compass{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(560px,52vw);pointer-events:none}
+#toast{position:fixed;top:96px;left:50%;transform:translateX(-50%);background:#161d30e6;color:#f4f1e6;padding:10px 20px;border-radius:12px;pointer-events:none;max-width:90vw}
+#dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #241a3b88;pointer-events:none}#dot.hit{width:16px;height:16px;margin:-8px;background:none;border:3px solid #ff6a55;transform:rotate(45deg)}
+#menu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,122vh,1000px);border-radius:20px;cursor:pointer}
 #vr2{position:fixed;right:14px;top:14px}
 </style></head><body>
 <canvas id="view"></canvas>
-<div id="dot" hidden></div><div id="hud" hidden></div><div id="toast" role="status" hidden></div><button id="vr2" hidden>Enter VR</button>
+<div id="dot" hidden></div><div id="hudw"><div id="vit" hidden><div id="hpb"><i id="hpi"></i></div><span id="hpn"></span><span id="amo"></span></div><div id="hud" hidden></div></div><div id="goal" hidden></div><canvas id="compass" width="560" height="64" hidden></canvas><div id="toast" role="status" hidden></div><button id="vr2" hidden>Enter VR</button>
 <main id="start"><h1>Swingstead</h1><p>Swing by your arms, build block by block, and raise a nation with your friends.</p>
 <button id="play">Play</button>
 <div class="row"><button id="mic" aria-pressed="false">Turn on voice chat</button><button id="flat" hidden>Play on this screen</button></div>
 <p class="note">Turn voice on here, before you enter VR. It is never recorded.</p><p class="note" id="direct" hidden>Online play connects players directly, so others in your world can technically see your internet address. Use a private code to play only with friends.</p><p id="err" role="alert"></p></main>
-<script src="core.js?v=5"></script><script src="world.js?v=5"></script><script src="game.js?v=5"></script><script src="voice.js?v=5"></script><script src="net.js?v=5"></script><script src="war.js?v=5"></script><script src="life.js?v=5"></script><script src="fun.js?v=5"></script><script src="lobby.js?v=5"></script>
+<script src="core.js?v=6"></script><script src="world.js?v=6"></script><script src="game.js?v=6"></script><script src="voice.js?v=6"></script><script src="net.js?v=6"></script><script src="war.js?v=6"></script><script src="life.js?v=6"></script><script src="extra.js?v=6"></script><script src="front.js?v=6"></script><script src="lobby.js?v=6"></script>
 </body></html>
