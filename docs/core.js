@@ -86,7 +86,7 @@ const SHAPE={};
       for(const [y,r,s] of [[.5,top,1],[-.5,.5,-1]]){const q=b.vert([0,y,0],[0,s,0],W);b.vert(P(a,r,y),[0,s,0],W);b.vert(P(c,r,y),[0,s,0],W);s>0?b.i.push(q,q+2,q+1):b.i.push(q,q+1,q+2);}}
     SHAPE[name]=b.done();}
   b=new Builder();b.quad([-.5,-.5,0],[1,0,0],[0,1,0],[0,0,1],W);SHAPE.quad=b.done();
-  b=new Builder();b.quad([-300,0,-300],[0,0,1200],[1200,0,0],[0,1,0],W);SHAPE.sea=b.done();}
+  b=new Builder();b.quad([-300,0,-300],[0,0,1700],[1700,0,0],[0,1,0],W);SHAPE.sea=b.done();}
 
 // ---------- textures from 2D canvases ----------
 function makeTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=gl.createTexture();return {c,g:c.getContext('2d'),t,up(){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);

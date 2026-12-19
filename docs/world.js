@@ -1,5 +1,5 @@
 'use strict';
-const N=512,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
+const N=1024,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
 // id: [name, colour, top colour, glows]
 const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
   7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
@@ -36,27 +36,43 @@ function villageCells(cx,y,cz,r){const o=[],P=(x,yy,z,b)=>{if(inW(x,yy,z)&&yy>0)
     const mx=cx+sx*6,mz=cz+sz*6,c=cloth[Math.floor(r()*5)];for(let a=-1;a<=1;a++){P(mx+a,y,mz,7);for(let b=-1;b<=1;b++)P(mx+a,y+3,mz+b,(a&1)?c:11);}for(const a of [-1,1])for(let k=1;k<3;k++)P(mx+a,y+k,mz,5);}
   return o;}
 
-function generate(s){seed=s;vox=new Uint8Array(N*N*H);const r=rngOf(s);
+// Extra parts of special villages. k: 0 plain, 1 port, 2 airfield. d: which way its pier or runway points.
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]], along=(v,i,w=0)=>{const [a,b]=DIRS[v.d||0];return [v.x+a*i-b*w,v.z+b*i+a*w];};
+function extraCells(v){const o=[],P=(i,w,y,b)=>{const [x,z]=along(v,i,w);if(inW(x,y,z)&&y>0)o.push([x,y,z,b]);};
+  if(v.k===1){for(let i=21;i<=48;i++){const L=Math.max(SEA,v.y-1-Math.max(0,i-23)),W=i>45?9:2;for(let w=-W;w<=W;w++){P(i,w,L,7);for(let k=1;k<6;k++)P(i,w,L+k,0);if(i<30)for(let k=1;k<9;k++)P(i,w,L-k,2);else if(Math.abs(w)===W&&i%4===0||i===46&&w%6===0)for(let k=1;k<10;k++)P(i,w,L-k,5);}
+      if(i%8===0&&i>24){for(const w of [-2,2]){P(i,w,L+1,5);P(i,w,L+2,12);}}}
+    for(const w of [-9,9]){P(48,w,SEA+1,5);P(48,w,SEA+2,5);P(48,w,SEA+3,12);}for(let k=1;k<8;k++)P(46,-7,SEA+k,5);for(let a=0;a<5;a++)P(46+a,-7,SEA+8,5);P(50,-7,SEA+7,5);P(50,-7,SEA+6,10);for(const [i,w] of [[46,4],[46,5],[47,5],[46,-4]])P(i,w,SEA+1,7);P(46,5,SEA+2,7);}
+  if(v.k===2){const y=v.y-1;for(let i=22;i<=88;i++)for(let w=-8;w<=8;w++){for(let k=1;k<11;k++)P(i,w,y+k,0);if(i>23&&Math.abs(w)<7)P(i,w,y,Math.abs(w)===6||w===0&&i%6<3||i>84&&w%2===0?11:3);if(Math.abs(w)===7&&i%8===0&&i>23)P(i,w,y+1,12);}
+    for(const c of [40,54]){for(let a=-5;a<=5;a++)for(let w=10;w<=20;w++){for(let k=1;k<9;k++)P(c+a,w,y+k,0);P(c+a,w,y,3);const r=5-Math.floor(Math.abs(a)*.7);if(Math.abs(a)===5||w===20)for(let k=1;k<=(Math.abs(a)===5?3:r+3);k++)P(c+a,w,y+k,8);P(c+a,w,y+r+3,c===40?19:20);if(Math.abs(a)===4)P(c+a,w,y+r+2,8);}P(c,19,y+5,12);}
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){for(let k=1;k<15;k++)P(30+a,-13+b,y+k,0);P(30+a,-13+b,y,3);const e=Math.abs(a)===2||Math.abs(b)===2;if(!e)for(let k=1;k<8;k++)P(30+a,-13+b,y+k,a||b?11:8);P(30+a,-13+b,y+8,8);if(e)for(let k=9;k<11;k++)P(30+a,-13+b,y+k,Math.abs(a)===2&&Math.abs(b)===2?8:9);P(30+a,-13+b,y+11,19);}P(30,-13,y+12,5);P(30,-13,y+13,12);}
+  return o;}
+
+function generate(s){seed=s;if(vox.length===N*N*H)vox.fill(0);else vox=new Uint8Array(N*N*H);const r=rngOf(s);
   const set=(x,y,z,b)=>{if(inW(x,y,z)&&y>0)vox[key(x,y,z)]=b;};
   // rolling hills on several landmasses with open sea between them
-  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const dx=x-MID,dz=z-MID,m=Math.max(Math.abs(dx),Math.abs(dz))/MID,e=1-clamp((m-.84)/.13,0,1);heights[x+z*N]=Math.floor(clamp(3+(fbm(x/34,z/34,s)*38-9+(vnoise(x/85,z/85,s+31)-.42)*26)*e+9*Math.exp(-(dx*dx+dz*dz)/1400),2,33));}
-  const ht=(x,z)=>heights[x+z*N],villages=[];
-  for(let t=0;t<9000&&villages.length<14;t++){let x,z;if(!villages.length&&t<3000){const a=r()*6.283,d=44+r()*40;x=Math.floor(MID+Math.cos(a)*d);z=Math.floor(MID+Math.sin(a)*d);}else{x=36+Math.floor(r()*(N-72));z=36+Math.floor(r()*(N-72));}
-    const h=ht(x,z),c=[];if(h<SEA+1||h>21||Math.hypot(x-MID,z-MID)<42||villages.some(v=>Math.hypot(v.x-x,v.z-z)<72))continue;for(let a=0;a<8;a++)c.push(ht(x+Math.round(Math.cos(a*.785)*21),z+Math.round(Math.sin(a*.785)*21)));
-    if(c.some(q=>Math.abs(q-h)>(t<4500?6:9))||c.filter(q=>q<=SEA).length>(t<4500?1:3))continue;villages.push({x,y:h+1,z,name:inventName(r)});}
-  // level the ground under each village and ease it into the hills around
-  for(const v of villages)for(let a=-38;a<=38;a++)for(let b=-38;b<=38;b++){const d=Math.hypot(a,b),x=v.x+a,z=v.z+b;if(d>38||x<0||z<0||x>=N||z>=N)continue;const k=ss(22,38,d);heights[x+z*N]=Math.round(mix(v.y-1,heights[x+z*N],k));}
-  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const h=heights[x+z*N];for(let y=0;y<=h;y++)vox[key(x,y,z)]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}
-  const near=(x,z,d)=>villages.some(v=>Math.hypot(v.x-x,v.z-z)<d);
+  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const dx=x-MID,dz=z-MID,m=Math.max(Math.abs(dx),Math.abs(dz))/MID,e=1-clamp((m-.84)/.13,0,1);heights[x+z*N]=Math.floor(clamp(3+(fbm(x/34,z/34,s)*38-9+(vnoise(x/125,z/125,s+31)-.43)*32)*e+9*Math.exp(-(dx*dx+dz*dz)/1400),2,33));}
+  const ht=(x,z)=>heights[clamp(x,0,N-1)+clamp(z,0,N-1)*N],villages=[],pts=[];let ports=0,fields=0;
+  for(let t=0;t<60000&&villages.length<40;t++){let x,z;const first=!villages.length&&t<6000;if(first){const a=r()*6.283,d=44+r()*60;x=Math.floor(MID+Math.cos(a)*d);z=Math.floor(MID+Math.sin(a)*d);}else{x=40+Math.floor(r()*(N-80));z=40+Math.floor(r()*(N-80));}
+    const early=t<26000,k=first?0:ports<9&&(fields>=8||r()<.5)?1:fields<8?2:early?1:0,h=ht(x,z),v={x,y:h+1,z,k,d:Math.floor(r()*4)};if(early&&!first&&ports>=9&&fields>=8)t=26000;if(h<SEA+1||h>(k===1?SEA+4:21)||Math.hypot(x-MID,z-MID)<42)continue;const c=[];for(let a=0;a<8;a++)c.push(ht(x+Math.round(Math.cos(a*.785)*21),z+Math.round(Math.sin(a*.785)*21)));
+    const loose=t>44000;if(!early&&ports+fields<17&&r()<.6)v.k=0;if(c.some(q=>Math.abs(q-h)>(loose?9:6))||c.filter(q=>q<=SEA).length>(loose||k===1?3:1))continue;
+    const at=(i,w=0)=>along(v,i,w),H2=(i,w)=>ht(...at(i,w));if(v.k){const e=at(k===1?76:94);if(e[0]<12||e[1]<12||e[0]>N-12||e[1]>N-12)continue;}
+    if(v.k===1&&[48,56,66,76].some(i=>H2(i,0)>SEA-2||H2(i,9)>SEA||H2(i,-9)>SEA))continue;if(v.k===2&&[36,50,64,80].some(i=>[-8,8].some(w=>{const q=H2(i,w);return q<SEA-2||Math.abs(q-h)>11;})))continue;
+    const mine=[[x,z,40]];if(v.k)mine.push([...at(52),28],[...at(80),24]);if(mine.some(p=>pts.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<p[2]+q[2])))continue;pts.push(...mine);if(v.k===1)ports++;if(v.k===2)fields++;v.name=inventName(r);villages.push(v);}
+  // level the ground under each village and ease it into the hills around; dig harbours and lay out airfields
+  for(const v of villages){for(let a=-38;a<=38;a++)for(let b=-38;b<=38;b++){const d=Math.hypot(a,b),x=v.x+a,z=v.z+b;if(d>38||x<0||z<0||x>=N||z>=N)continue;const k=ss(22,38,d);heights[x+z*N]=Math.round(mix(v.y-1,heights[x+z*N],k));}
+    if(v.k)for(let i=24;i<=(v.k===1?76:98);i++)for(let w=-30;w<=30;w++){const [x,z]=along(v,i,w);if(x<1||z<1||x>=N-1||z>=N-1)continue;const j=x+z*N;if(v.k===1){const k=Math.max(ss(13,19,Math.abs(w)),1-ss(25,33,i));heights[j]=Math.min(heights[j],Math.round(mix(5,heights[j],k)));}else heights[j]=Math.round(mix(v.y-1,heights[j],Math.max(ss(21,30,Math.abs(w)),ss(89,98,i))));}}
+  for(let y=0;y<H;y++){const L=y*N*N;for(let z=0,i=0;z<N;z++)for(let x=0;x<N;x++,i++){const h=heights[i];if(y<=h)vox[L+i]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}}
+  const strip=(x,z)=>villages.some(v=>{if(!v.k)return false;const [a,b]=DIRS[v.d],p=x-v.x,q=z-v.z,i=p*a+q*b,w=-p*b+q*a;return i>18&&i<94&&Math.abs(w)<26;});
+  const near=(x,z,d)=>villages.some(v=>Math.hypot(v.x-x,v.z-z)<d)||strip(x,z);
   // umbrella-shaped lantern trees with low arms to swing from
-  for(let t=0;t<1500;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,27)||Math.hypot(x-MID,z-MID)<4)continue;
+  for(let t=0;t<6000;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,27)||Math.hypot(x-MID,z-MID)<4)continue;
     for(let k=1;k<=T;k++)set(x,h+k,z,5);const R=2+Math.floor(r()*2);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3)set(x+a,h+T+(d<R-.8?1:0),z+b,6);}
     const [a,b]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)],k=h+2+Math.floor(r()*(T-3));set(x+a,k,z+b,5);set(x+2*a,k,z+2*b,5);set(x-a*R,h+T-1,z-b*R,12);}
   // spindles: climbing towers with ledges
-  for(let t=0;t<150;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,28)||Math.hypot(x-MID,z-MID)<9)continue;
+  for(let t=0;t<600;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,28)||Math.hypot(x-MID,z-MID)<9)continue;
     for(let k=0;k<T;k++){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])set(x+a,h+k,z+b,3);const q=k%4;if(k>2){const [a,b]=[[2,0],[1,2],[-1,1],[0,-1]][q];set(x+a,h+k,z+b,5);}}
     for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++)set(x+a,h+T,z+b,1);set(x,h+T+1,z,16);}
-  for(const v of villages)for(const [x,y,z,b] of villageCells(v.x,v.y,v.z,r))set(x,y,z,b);
+  for(const v of villages){for(const [x,y,z,b] of villageCells(v.x,v.y,v.z,r))set(x,y,z,b);for(const [x,y,z,b] of extraCells(v))set(x,y,z,b);}
   findLamps();return villages;}
 const groundY=(x,z)=>{x=clamp(Math.floor(x),0,N-1);z=clamp(Math.floor(z),0,N-1);for(let y=H-1;y>=0;y--)if(vox[key(x,y,z)])return y+1;return 1;};
 
