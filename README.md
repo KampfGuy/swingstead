@@ -8,7 +8,7 @@ You land on a small island with a computer. Poke its screen, or point at it and 
 
 - **Play:** join a public lobby (10 players each).
 - **Private:** type a friend's code, or make a new world and share its code (16 players).
-- **Name** and **Look:** change your name, fur and hat.
+- **Name** and **Look:** change your name and fur.
 
 ## Moving
 
@@ -39,6 +39,31 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - Design your **flag** from 14 patterns, 12 emblems and four colours, or draw on it.
 - **Armies:** name up to 8 armies of any size and give each its own orders. Recruit soldiers (5 glint), tanks (25), boats (30, at a port) and planes (40, at an airfield). There is no limit on how many. Very large battles need a faster device.
 
+## Trench warfare
+
+- Where two nations at war meet, they dig in: two trenches with sandbags and barbed wire, and cratered ground between them. Each side has a limited number of men.
+- Soldiers in a trench are hard to hit and shoot further. When the whistle blows, one side charges.
+- A side wins by taking the enemy trench or wearing the enemy down. Its army then marches on the nearest enemy village.
+- The **Front lines** page (under Nation) shows every front and takes you there. Without a nation you can volunteer for either side.
+- Dig your own trench (15 glint) or bunker (25) anywhere you may build, and order your army to man it.
+
+## Outlaws
+
+- Turn **outlaw** if you belong to no nation or company. Raiders become your friends and everyone else your enemy.
+- Hire a gang, build a hideout, rob villagers by talking to them, and sack villages for loot.
+- Crimes raise the bounty on your head. Bounty hunters come for you, and you lose half your loot if you are knocked out. Buy a pardon to go straight.
+- A **company** can hire bandits for dirty work instead: raid a village for a share of the loot, or wreck a rival's building. If they are traced back to you, you pay a fine and lose your buildings there.
+
+## Village loans
+
+- Villages ask for loans now and then. Nations and companies can lend, and are paid back with interest over 5 minutes. A village that is raided or rebels pays late, or never.
+- Funded villages go up a level (5 at most): more people, more soldiers, more tax and new fields.
+- A founder can also borrow through a village they own. That village repays a quarter more out of its taxes.
+
+## Goals
+
+The World, Goals page has a list for nations, companies and outlaws. Each goal pays a reward, and your rank rises as you reach them.
+
 ## Companies and jobs
 
 - Found a **company** instead of a nation, or run both. Open shops, mines, factories, shipyards and air depots in villages, join them with trade routes, hire guards and buy out rivals.
@@ -59,11 +84,7 @@ You cannot teleport for 5 seconds after being hit.
 ## World rules
 
 The host is the player whose browser runs the world: whoever opened it, or whoever took over when they left.
-In Play, World rules, the host can turn these on or off for everyone: overpowered guns, explosions, explosions breaking blocks, cannons, army tanks, boats and planes, raiders, AI attacks on players, twenty-year jumps, teleporting home, silly events and low gravity.
-
-## Silly things
-
-Hats, honking and confetti are on the Fun page. There is a pie thrower, an angry goose launcher, a bubble gun, bouncy jelly blocks, a bathtub, a banana boat and a flying sofa.
+In Play, World rules, the host can turn these on or off for everyone: overpowered guns, explosions, explosions breaking blocks, cannons, army tanks, boats and planes, raiders, AI attacks on players, twenty-year jumps, teleporting home, outlaws and low gravity.
 
 ## Controls
 
@@ -73,7 +94,7 @@ Hats, honking and confetti are on the Fun page. There is a pie thrower, an angry
 | Turn | Right stick left/right | Mouse |
 | Change block | Right stick up/down while building | Mouse wheel |
 | Microphone | Click left stick | V |
-| Honk | Fun page | H |
+| Reload | By itself when empty | R, or by itself |
 | Place a block, fire, launch | Right trigger | Left click |
 | Break a block | Right grip | Right click |
 | Board a machine, talk to a villager | Left trigger | E |
@@ -83,6 +104,10 @@ Hats, honking and confetti are on the Fun page. There is a pie thrower, an angry
 | Fly up and down | Right stick up/down, or left trigger and left grip | Space and Shift |
 | Aim cannons | Point your right hand | Look |
 | Leave a machine | Y, B or left trigger | E |
+
+## Graphics and sound
+
+Settings has **Music** and **Graphics**. Automatic uses shadows on a computer and leaves them out in VR to keep the headset smooth. Full turns them on in VR too.
 
 ## Voice chat
 
