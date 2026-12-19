@@ -12,8 +12,8 @@ You land on a small island with a computer. Poke its screen, or point at it and 
 
 ## Moving
 
-Push off the ground to run and jump. Hands never stick: lift one and it lets go. To climb, slap a wall and pull down, hand after hand.
-A still hand slides off. Shove hard with both hands to kick away from a wall.
+Push off the ground to run and jump. The ground never holds your hands, and you glide up single block steps.
+Walls two blocks or taller do hold: press a hand on one to hang, and pull down hand after hand to climb. Pull your hand away to let go. Shove hard with both hands to kick away from a wall.
 
 ## Villages, armies and war
 
