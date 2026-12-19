@@ -4,7 +4,7 @@
 // A public PeerJS broker is used only to introduce the browsers to each other.
 // Link behaves like a WebSocket, so the rest of the game does not know the difference.
 const P2P=true;
-const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v6-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
+const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v7-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
 const PUBMAX=10, rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hashId(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swingstead:'+s));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -97,7 +97,7 @@ class World{
 // A guest keeps its own copy of the world, so it can take over if the host leaves.
 class Shadow{
   load(m){this.code=m.room;this.w=structuredClone({seed:m.seed,nextId:m.nextId,pvp:m.pvp,nations:m.nations,ents:m.ents,villages:m.villages,cos:m.cos,year:m.year,hist:m.hist,rules:m.rules||{},...(m.ex||{})});this.edits=new Map();for(let i=0;i<m.edits.length;i+=2)this.edits.set(m.edits[i],m.edits[i+1]);}
-  see(m){const w=this.w;if(m.t==='welcome'){this.load(m);return;}if(!w)return;const e=id=>w.ents.find(x=>x.id===id);switch(m.t){case 'edit':for(let i=0;i<m.c.length;i+=2)this.edits.set(m.c[i],m.c[i+1]);break;case 'nations':w.nations=m.nations;break;case 'villages':w.villages=m.v;break;case 'pvp':w.pvp=m.on;break;case 'cos':w.cos=m.cos;break;case 'year':w.year=m.year;break;case 'rules':w.rules=m.r;break;case 'digs':w.digs=m.d;break;case 'fronts':w.fronts=m.f;break;case 'outs':w.outs=m.o;break;case 'era':w.year=m.to;w.hist=m.hist;break;
+  see(m){const w=this.w;if(m.t==='welcome'){this.load(m);return;}if(!w)return;const e=id=>w.ents.find(x=>x.id===id);switch(m.t){case 'edit':for(let i=0;i<m.c.length;i+=2)this.edits.set(m.c[i],m.c[i+1]);break;case 'nations':w.nations=m.nations;break;case 'villages':w.villages=m.v;break;case 'pvp':w.pvp=m.on;break;case 'cos':w.cos=m.cos;break;case 'year':w.year=m.year;break;case 'rules':w.rules=m.r;break;case 'digs':w.digs=m.d;break;case 'fronts':w.fronts=m.f;break;case 'outs':w.outs=m.o;break;case 'debts':w.debts=m.d;break;case 'era':w.year=m.to;w.hist=m.hist;break;
     case 'ent':w.ents.push(structuredClone(m.e));break;case 'ev':if(e(m.id))e(m.id).p=m.p;break;case 'ehp':if(e(m.id))e(m.id).hp=m.hp;break;case 'egone':w.ents=w.ents.filter(x=>x.id!==m.id);break;}}
   async save(){if(!this.w)return;const ids=[...(this.w.cos||[]),...this.w.nations,...this.w.ents,...(this.w.villages||[])].map(x=>x.id);this.w.nextId=Math.max(this.w.nextId||1,...ids.map(i=>i+1));await Worlds.put(this.code,structuredClone({...this.w,edits:[...this.edits].flat(),at:Date.now()}));}}
 
