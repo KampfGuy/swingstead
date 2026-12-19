@@ -59,36 +59,54 @@ function findDeck(){if(P.ent||!DECKS.length){P.deck=null;return;}const h=P.head,
 const seatPos=(e,i)=>{const s=e.seat[Math.min(i,e.seat.length-1)]||[0,0,0];return add(e.p,rotY([s[0],s[1]+1.5,s[2]],e.p[3]));};
 const DN=()=>xr?.55:1.15;
 
-// Arm movement: a hand that meets a surface stays put there, so the body is pushed the opposite way.
+// A wall is a face at least two blocks tall. The side of a single block step is part of the ground.
+function isWall(p,n){let c=0;for(let j=-1.7;j<1.75;j+=.1)if(handSolid(add(p,[-n[0]*.15,j,-n[2]*.15]),.01)&&!handSolid(add(p,[n[0]*.1,j,n[2]*.1]),.01))c++;return c>13;}
+// Glides the body up a single block step instead of stopping dead. Taller things still block.
+// It looks a little ahead, so the rise starts before the step is reached.
+function stepUp(b,d,dn,dt){const k=.16/dt,a=b.hit[0]||b.hit[2],f=[0,2].map(i=>b.hit[i]?Math.sign(d[i])*.12:clamp(d[i]*k,-.9,.9));f.splice(1,0,0);if(!a&&(Math.hypot(f[0],f[2])<.1||!bodySolid(add(b.p,f),dn)))return false;
+  for(let u=.05;u<=1.1;u+=.05)if(!bodySolid(add(b.p,[f[0],u,f[2]]),dn)){if(!bodySolid(add(b.p,[0,u-1.15,0]),dn))return false;const q=add(b.p,[0,Math.min(u,5*dt),0]);if(bodySolid(q,dn))return false;b.p=q;b.hit[0]=b.hit[2]=false;return true;}return false;}
+
+// Arm movement: a hand pressed on a surface pushes the body the opposite way.
+// Walls: the hand sticks until it is pulled about 3 cm away, so you can hang and climb.
+// Ground: the hand only pushes. It never holds you, and brushing the ground keeps your speed.
 function stepArms(dt,hl,raw){
   const inWater=P.head[1]<SEA+.1,g=inWater?1.5:9.8;P.vel[1]-=g*dt;
   if(inWater){P.vel=mul(P.vel,Math.exp(-1.4*dt));P.vel[1]+=clamp((SEA+.1-P.head[1])*7,0,6)*dt;}
-  const mv=mul(P.vel,dt),loc=raw.map(h=>rotY(h,P.yaw));let corr=[0,0,0],n=0;const was=P.hands[0].touch||P.hands[1].touch;
+  const mv=mul(P.vel,dt),loc=raw.map(h=>rotY(h,P.yaw)),sp=Math.hypot(P.vel[0],P.vel[2]),fl=P.flow||[0,0,0],fs=Math.hypot(fl[0],fl[2]),dir=sp>1.2?[P.vel[0]/sp,0,P.vel[2]/sp]:fs>1?[fl[0]/fs,0,fl[2]/fs]:null,was=P.hands[0].touch||P.hands[1].touch;
+  let up=0,n=0,push=[0,0,0],np=0,drag=[0,0,0],nd=0,wall=false,vy=0;const ps=[],face=qrot(P.headQ,[0,0,-1]);
   P.hands.forEach((h,i)=>{const rel=sub(raw[i],hl),l=len(rel),reach=l>1.4?add(hl,mul(rel,1.4/l)):raw[i];loc[i]=rotY(reach,P.yaw);
-    const tgt=add(add(P.R,mv),loc[i]),s=sweepHand(h.p,tgt);
-    // No grip. A hand is planted only while it presses on a surface: it slips a little sideways, and lifting it 1 to 3 cm lets go.
-    // On a wall it holds only while it is pulling. A still hand slides off after a fifth of a second, and one drawn back lets go at once.
-    if(s.hit){h.n=s.n;h.lift=0;}else if(h.touch&&h.n&&!s.stuck){const off=dot(sub(tgt,h.p),h.n);h.lift=Math.max(0,(h.lift||0)+off);if(h.lift<(h.n[1]?.012:.03)&&handSolid(add(h.p,mul(h.n,-.05-h.lift)))){const q=add(h.p,mul(h.n,Math.max(0,off)));s.p=handSolid(q)?h.p.slice():q;s.hit=true;}}
-    if(!s.hit)h.hold=0;else if(h.n[1]<=0){const m=mul(sub(loc[i],h.prev),1/dt);h.hold=len(m)>.35?0:(h.hold||0)+dt;if(h.hold>.22||dot(m,h.n)>.3)s.hit=false;}
-    if(s.hit&&h.n){const r=sub(tgt,s.p),q=add(s.p,mul(sub(r,mul(h.n,dot(r,h.n))),.04));if(!handSolid(q))s.p=q;}
+    let tgt=add(add(P.R,mv),loc[i]),s=sweepHand(h.p,tgt);h.wall=h.glide=false;
+    if(s.hit&&!s.n[1]){h.wall=isWall(s.p,s.n);
+      if(!h.wall&&dot(P.vel,s.n)<.3){tgt=sub(tgt,mul(s.n,dot(sub(tgt,s.p),s.n)));s=sweepHand(s.p,tgt);if(s.hit&&!s.n[1]){h.wall=isWall(s.p,s.n);if(!h.wall)s.hit=false;}}}
+    if(s.hit){h.n=s.n;h.lift=0;}
+    else if(h.touch&&h.n&&!s.stuck&&h.n[1]>=0&&(h.n[1]||isWall(h.p,h.n))){const off=dot(sub(tgt,h.p),h.n);h.lift=Math.max(0,(h.lift||0)+off);
+      if(h.lift<(h.n[1]?.012:.03)&&handSolid(add(h.p,mul(h.n,-.05-h.lift)))){const q=add(h.p,mul(h.n,Math.max(0,off)));s.p=handSolid(q)?h.p.slice():q;s.hit=true;h.wall=!h.n[1];}}
     h.stuck=s.stuck;h.hit=s.hit;h.np=s.p;
-    if(s.hit){let c=sub(s.p,tgt);if(h.n&&!h.n[1]){const out=dot(c,h.n);if(out>0)c=sub(c,mul(h.n,Math.min(out,.2)));}corr=add(corr,c);n++;}
+    if(s.hit){let c=sub(s.p,tgt);if(!h.n[1]){const out=dot(c,h.n);if(out>0)c=sub(c,mul(h.n,Math.min(out,.2)));}
+      n++;up+=c[1];wall=wall||h.wall;vy=Math.max(vy,(h.prev[1]-loc[i][1])/dt);const along=dir&&h.n[1]>0?dot(c,dir):0;
+      if(along<0){h.glide=true;nd++;const k=1-Math.exp(-(along<-(sp+.5)*dt?(dir[0]*face[0]+dir[2]*face[2]<0?14:4):1.2)*dt);drag=add(drag,[c[0]-dir[0]*along-dir[0]*sp*dt*k,0,c[2]-dir[2]*along-dir[2]*sp*dt*k]);}
+      else ps.push([c[0],0,c[2]]);}
     if(inWater&&!s.hit&&h.p[1]<SEA+.2){const rv=mul(sub(loc[i],h.prev),1/dt);if(len(rv)>.6)P.vel=sub(P.vel,mul(rv,Math.min(1,dt*2.2)));}
     h.prev=loc[i];});
-  const move=n?add(mv,mul(corr,1/n)):mv,wantHead=add(add(P.R,move),rotY(hl,P.yaw)),b=moveBody(P.head,sub(wantHead,P.head),.55),before=P.R;
-  P.R=sub(b.p,rotY(hl,P.yaw));P.head=b.p;const dv=mul(sub(P.R,before),1/dt);
-  P.hist.push(n?dv:null);if(P.hist.length>7)P.hist.shift();
-  if(n)P.vel=[0,0,0];
-  else{if(was){const h=P.hist.filter(Boolean);if(h.length){let v=mul(h.reduce(add,[0,0,0]),1.25/h.length);const s=len(v),max=G.ids.includes(G.id)&&G.mode?10:8.8;if(s>max)v=mul(v,max/s);P.vel=v;}P.hist=[];}
-    for(let a=0;a<3;a++)if(b.hit[a])P.vel[a]=0;}
-  P.ground=b.hit[1];if(P.ground&&!n){const f=Math.exp(-2.4*dt);P.vel[0]*=f;P.vel[2]*=f;}
+  // If the hands push opposite ways on the ground, the one sending you forward wins.
+  if(ps.length===2&&!wall&&dot(ps[0],ps[1])<0)ps.splice(dot(ps[0],face)>dot(ps[1],face)?1:0,1);
+  np=ps.length;push=ps.reduce(add,[0,0,0]);if(n){up/=n;up=Math.min(up,8*dt);}
+  const hz=np?mul(push,1/np):nd?mul(drag,1/nd):[0,0,0],move=add(mv,[hz[0],n?up:0,hz[2]]),wantHead=add(add(P.R,move),rotY(hl,P.yaw)),d=sub(wantHead,P.head),b=moveBody(P.head,d,.55),before=P.R,rose=!wall&&stepUp(b,d,.55,dt);
+  P.R=sub(b.p,rotY(hl,P.yaw));P.head=b.p;const dv=mul(sub(P.R,before),1/dt);if(rose){dv[0]=move[0]/dt;dv[1]=0;dv[2]=move[2]/dt;}else if(!wall)dv[1]=Math.min(dv[1],vy+.5);
+  P.flow=[0,1,2].map(a=>mix(fl[a],a===1?0:dv[a],1-Math.exp(-4*dt)));
+  P.hist.push(n?dv:null);if(P.hist.length>7)P.hist.shift();const top=G.ids.includes(G.id)&&G.mode?10:8.8;
+  if(n){P.vel=[0,0,0];if(!wall){const q=Math.hypot(dv[0],dv[2]),k=q>top?top/q:1;P.vel=[dv[0]*k,0,dv[2]*k];}P.drove=(P.drove||[]).concat(wall||np>0).slice(-7);P.onWall=wall;}
+  else{if(was){const h=P.hist.filter(Boolean);if(h.length){let v=mul(h.reduce(add,[0,0,0]),1/h.length);const drove=(P.drove||[]).filter(Boolean).length/Math.max(1,(P.drove||[]).length),s0=Math.hypot(P.vel[0],P.vel[2]);v=mul(v,1+.25*drove);
+        if(!P.onWall&&Math.hypot(v[0],v[2])<s0){v[0]=P.vel[0];v[2]=P.vel[2];}const s=len(v);if(s>top)v=mul(v,top/s);P.vel=v;}P.hist=[];P.drove=[];}
+    if(rose)P.vel[1]=Math.max(0,P.vel[1]);for(let a=0;a<3;a++)if(b.hit[a])P.vel[a]=0;}
+  P.ground=b.hit[1];if(P.ground&&!n){const f=Math.exp(-2*dt);P.vel[0]*=f;P.vel[2]*=f;}
   P.hands.forEach((h,i)=>{const t=add(P.R,loc[i]);if(h.hit&&!h.touch){const v=clamp(len(sub(loc[i],h.last||loc[i]))/dt/4,.15,1);snd(150+Math.random()*70,60,.1,.16*v);snd(1400,300,.05,.05*v,"triangle",1);pulse(.25+.5*v,22,i);}h.last=loc[i];
-    if(h.hit){h.p=h.np;if(dist(h.p,t)>.5)h.p=handSolid(t)?P.head.slice():t;}
+    if(h.hit){h.p=h.np;if(h.glide){const q=[t[0],h.np[1],t[2]];if(!handSolid(q))h.p=q;}if(dist(h.p,t)>.5)h.p=handSolid(t)?P.head.slice():t;}
     else if(h.stuck)h.p=handSolid(t)?P.head.slice():t;else{const q=sweepHand(h.p,t);h.p=q.p;if(q.hit){const r=sub(t,q.p),k=add(q.p,sub(r,mul(q.n,dot(r,q.n))));if(!handSolid(k))h.p=k;}}
     if(dist(h.p,P.head)>1.9)h.p=P.head.slice();h.touch=h.hit;});}
 function stepWalk(dt){const inWater=P.head[1]<SEA+.6,sp=G.mode&&G.ids.includes(G.id)?7.5:6,w=rotY([I.move[0],0,I.move[1]],P.yaw),k=1-Math.exp(-(P.ground?12:4)*dt);
   P.vel[0]=mix(P.vel[0],w[0]*sp,k);P.vel[2]=mix(P.vel[2],w[2]*sp,k);P.vel[1]-=(inWater?3:16)*dt;if(inWater){P.vel[1]=P.vel[1]*Math.exp(-2*dt)+clamp((SEA+.2-P.head[1])*8,0,9)*dt;if(I.jump)P.vel[1]=4;}else if(I.jump&&P.ground)P.vel[1]=7.4;
-  const b=moveBody(P.head,mul(P.vel,dt),1.15);P.head=b.p;for(let a=0;a<3;a++)if(b.hit[a])P.vel[a]=0;P.ground=b.hit[1];flatHands(dt);}
+  const d=mul(P.vel,dt),b=moveBody(P.head,d,1.15);if(stepUp(b,d,1.15,dt))P.vel[1]=Math.max(0,P.vel[1]);P.head=b.p;for(let a=0;a<3;a++)if(b.hit[a])P.vel[a]=0;P.ground=b.hit[1];flatHands(dt);}
 function flatHands(){const mv=P.ground?Math.min(1,Math.hypot(P.vel[0],P.vel[2])/5):0,t=now()*9;P.hands.forEach((h,i)=>{const s=i?1:-1;h.touch=false;h.p=add(P.head,rotY(qrot(qPitch(P.pitch*.8),[s*.32,-.3+Math.abs(Math.sin(t+i*1.57))*.12*mv,-.5+Math.sin(t+i*3.14)*.2*mv]),P.yaw));h.q=P.headQ;});}
 
 // ---------- shooting ----------
