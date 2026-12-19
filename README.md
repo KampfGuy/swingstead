@@ -13,18 +13,38 @@ You land on a small island with a computer. Poke its screen, or point at it and 
 ## Moving
 
 Push off the ground to run and jump. The ground never holds your hands, and you glide up single block steps.
-Walls two blocks or taller do hold: press a hand on one to hang, and pull down hand after hand to climb. Pull your hand away to let go. Shove hard with both hands to kick away from a wall.
+Hold your hands still on the ground to stop. Walls two blocks or taller do hold: press a hand on one to hang, and pull down hand after hand to climb. Pull your hand away to let go. Shove hard with both hands to kick away from a wall.
 
-## Villages, armies and war
+### One-handed play
 
-- Every village has villagers and soldiers. The soldiers fight back if you hurt anyone.
-- **Win a village over:** found your nation inside an independent village, or stand in its middle for 12 seconds once you have one. If you hurt nobody there, its soldiers become your army.
+In Settings, set **VR hands** to Left only or Right only. Pushes get stronger, and when you let go of a wall you hang on for a moment while you reach for the next hold.
+Trigger uses your tool, grip breaks blocks, clicking the stick boards machines and talks to villagers. The stick drives. In a plane, hold the grip and push the stick up or down to climb or dive.
+
+## The world
+
+- The world is 1024 by 1024 blocks with about 40 villages, including ports with piers and patrol boats, and airfields with runways and planes.
+- Every village has villagers and soldiers, who fight back if you hurt anyone. They walk around walls, never through them.
+- **Win a village over:** found your nation inside an independent village, stand in its middle for 12 seconds, or send gifts until its friendship reaches 100.
 - **Conquer it:** attack, defeat its soldiers, then hold the middle.
-- **Command your army** on the Army page: follow me, hold here, guard, or march on a village. Recruit soldiers for 5 glint and tanks for 25. Tanks are driven by their own crews.
-- **Raiders** attack villages every few minutes. If they win, the village is lost. Beating them earns glint.
-- **AI nations** hold villages, declare war, make peace and march on each other, and sometimes on you.
-- Each village you hold pays 5 glint a minute. In public lobbies, players only hurt each other when their nations are at war.
+- **AI nations** hold villages, make alliances, declare war and attack by land, sea and air. **Raiders** attack villages every few minutes, and bring pirate boats to ports.
 
+## Nations
+
+- Pick an **ideology**. Each one changes income, prices, how fast people return or how content your villages are. Villages like rulers who share their favourite.
+- Set **taxes**. High taxes pay more but make villages unhappy.
+- **Rebellions:** unhappy villages throw their rulers out, and several rebel villages can unite as a new nation. Hold feasts to calm yours, or pay to stir up someone else's.
+- Design your **flag** from 14 patterns, 12 emblems and four colours, or draw on it.
+- **Armies:** name up to 8 armies of any size and give each its own orders. Recruit soldiers (5 glint), tanks (25), boats (30, at a port) and planes (40, at an airfield). There is no limit on how many. Very large battles need a faster device.
+
+## Companies and jobs
+
+- Found a **company** instead of a nation, or run both. Open shops, mines, factories, shipyards and air depots in villages, join them with trade routes, hire guards and buy out rivals.
+- Take **jobs** from the World page: carry parcels, drive off bandits or build in a village.
+
+## Twenty years later
+
+If you are knocked out while you are alone in a world, 20 years pass. Nations rise and fall, villages rebel, burn or grow walls, and a report shows whether your nation and company survived.
+With other players there, you simply start again nearby.
 ## Controls
 
 | Action | VR | Keyboard and mouse |
@@ -38,7 +58,8 @@ Walls two blocks or taller do hold: press a hand on one to hang, and pull down h
 | Board a machine, talk to a villager | Left trigger | E |
 | Menu | X or A | Tab |
 | Swap building and gun | Y or B | 1 and 2 |
-| Drive | Left stick, right stick up/down to climb | WASD, Space, Shift |
+| Drive | Left stick | WASD |
+| Fly up and down | Right stick up/down, or left trigger and left grip | Space and Shift |
 | Aim cannons | Point your right hand | Look |
 | Leave a machine | Y, B or left trigger | E |
 
