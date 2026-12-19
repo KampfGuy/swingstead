@@ -58,7 +58,7 @@ class Builder{constructor(){this.v=[];this.i=[];this.n=0;}
   quad(o,u,v,n,c,e){const a=this.vert(o,n,c,e);this.vert(add(o,u),n,c,e);this.vert(add(add(o,u),v),n,c,e);this.vert(add(o,v),n,c,e);this.i.push(a,a+1,a+2,a,a+2,a+3);}
   done(){const n=this.n,b=new ArrayBuffer(n*20),f=new Float32Array(b),s=new Int8Array(b),u=new Uint8Array(b),v=this.v;
     for(let k=0;k<n;k++){const q=k*10,w=k*5,y=k*20;f[w]=v[q];f[w+1]=v[q+1];f[w+2]=v[q+2];for(let j=0;j<3;j++){s[y+12+j]=Math.round(v[q+3+j]*127);}for(let j=0;j<4;j++)u[y+16+j]=Math.round(clamp(v[q+6+j],0,1)*255);}
-    return upload(b,new Uint32Array(this.i));}}
+    const m=upload(b,new Uint32Array(this.i));if(n<200)m.src=this;return m;}}
 function upload(b,ix){const m={n:ix.length,vao:gl.createVertexArray(),vb:gl.createBuffer(),ib:gl.createBuffer()};gl.bindVertexArray(m.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,20,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.BYTE,true,20,15);
@@ -80,12 +80,13 @@ const SHAPE={};
   b=new Builder();const A=12,R=8,ring=(r,i)=>{const t=Math.PI*r/R,f=2*Math.PI*i/A;return [Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)];};
   for(let r=0;r<=R;r++)for(let i=0;i<=A;i++){const n=ring(r,i);b.vert(mul(n,.5),n,W);}
   for(let r=0;r<R;r++)for(let i=0;i<A;i++){const q=r*(A+1)+i;b.i.push(q,q+1,q+A+1,q+1,q+A+2,q+A+1);}SHAPE.ball=b.done();
+  {const b2=new Builder(),a=8,r=5;for(let j=0;j<=r;j++)for(let i=0;i<=a;i++){const t=Math.PI*j/r,f=2*Math.PI*i/a,n=[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)];b2.vert(mul(n,.5),n,W);}for(let j=0;j<r;j++)for(let i=0;i<a;i++){const q=j*(a+1)+i;b2.i.push(q,q+1,q+a+1,q+1,q+a+2,q+a+1);}SHAPE.ball2=b2.done();}
   for(const [name,top] of [['tube',.5],['cone',.02]]){b=new Builder();for(let i=0;i<10;i++){const a=i/10*6.28319,c=(i+1)/10*6.28319,P=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r],na=[Math.cos(a),name==='cone'?.45:0,Math.sin(a)],nc=[Math.cos(c),name==='cone'?.45:0,Math.sin(c)];
       const k=b.vert(P(a,.5,-.5),na,W);b.vert(P(a,top,.5),na,W);b.vert(P(c,top,.5),nc,W);b.vert(P(c,.5,-.5),nc,W);b.i.push(k,k+1,k+2,k,k+2,k+3);
       for(const [y,r,s] of [[.5,top,1],[-.5,.5,-1]]){const q=b.vert([0,y,0],[0,s,0],W);b.vert(P(a,r,y),[0,s,0],W);b.vert(P(c,r,y),[0,s,0],W);s>0?b.i.push(q,q+2,q+1):b.i.push(q,q+1,q+2);}}
     SHAPE[name]=b.done();}
   b=new Builder();b.quad([-.5,-.5,0],[1,0,0],[0,1,0],[0,0,1],W);SHAPE.quad=b.done();
-  b=new Builder();b.quad([-400,0,-400],[0,0,1000],[1000,0,0],[0,1,0],W);SHAPE.sea=b.done();}
+  b=new Builder();b.quad([-300,0,-300],[0,0,1200],[1200,0,0],[0,1,0],W);SHAPE.sea=b.done();}
 
 // ---------- textures from 2D canvases ----------
 function makeTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=gl.createTexture();return {c,g:c.getContext('2d'),t,up(){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);

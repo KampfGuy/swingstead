@@ -1,5 +1,5 @@
 'use strict';
-const N=192,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=16;
+const N=512,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
 // id: [name, colour, top colour, glows]
 const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
   7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
@@ -21,30 +21,39 @@ const SYL=['vel','mor','tani','osk','lume','bri','kesh','dun','ara','pell','yor'
 const inventName=(r=Math.random)=>{const p=a=>a[Math.floor(r()*a.length)],s=p(SYL)+(r()<.4?p(SYL):'')+p(END);return s[0].toUpperCase()+s.slice(1);};
 
 // a village as a list of [x,y,z,block]; y is the floor people stand on
-function villageCells(cx,y,cz,r){const o=[],P=(x,yy,z,b)=>{if(inW(x,yy,z)&&yy>0)o.push([x,yy,z,b]);};
-  for(let a=-11;a<=11;a++)for(let b=-11;b<=11;b++){const d=Math.hypot(a,b);if(d>11.3)continue;for(let k=-4;k<0;k++)P(cx+a,y+k,cz+b,k<-1?2:(d<2.5||Math.abs(a)===Math.abs(b)?4:1));for(let k=0;k<9;k++)P(cx+a,y+k,cz+b,0);}
-  P(cx,y,cz,10);P(cx,y+1,cz,12);const cloth=[19,20,21,22,6];
-  for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const hx=cx+sx*6,hz=cz+sz*6,c=cloth[Math.floor(r()*cloth.length)],wall=r()<.5?7:10;
-    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(Math.abs(a)+Math.abs(b)===4)continue;const edge=Math.abs(a)===2||Math.abs(b)===2,door=a===-sx*2&&b===0;
-      if(edge)for(let k=0;k<3;k++)if(!(door&&k<2))P(hx+a,y+k,hz+b,k===1&&b===-sz*2&&a===0?9:wall);}
-    for(let t=0;t<3;t++)for(let a=-3+t;a<=3-t;a++)for(let b=-3+t;b<=3-t;b++)if(Math.abs(a)+Math.abs(b)<=5-t*1.5)P(hx+a,y+3+t,hz+b,c);P(hx,y+6,hz,12);}
+function villageCells(cx,y,cz,r){const o=[],P=(x,yy,z,b)=>{if(inW(x,yy,z)&&yy>0)o.push([x,yy,z,b]);},cloth=[19,20,21,22,6];
+  for(let a=-21;a<=21;a++)for(let b=-21;b<=21;b++){const d=Math.hypot(a,b);if(d>21.4)continue;for(let k=-1;k>-15;k--){if(k<-2&&getB(cx+a,y+k,cz+b))break;P(cx+a,y+k,cz+b,k<-1?2:(d<5||Math.abs(a)<2||Math.abs(b)<2||Math.abs(d-9.5)<.8?4:1));}for(let k=0;k<13;k++)P(cx+a,y+k,cz+b,0);
+    // fence with four open gates
+    if(d>20.2&&Math.abs(a)>2&&Math.abs(b)>2){const post=Math.abs(a)===3||Math.abs(b)===3,T=post?5:3+((a+b)&1);for(let k=0;k<T;k++)P(cx+a,y+k,cz+b,5);if(post)P(cx+a,y+T,cz+b,12);}}
+  P(cx,y,cz,10);P(cx,y+1,cz,12);
+  for(const [hx0,hz0] of [[13,6],[6,13],[-6,13],[-13,6],[-13,-6],[-6,-13],[6,-13],[13,-6]]){const hx=cx+hx0,hz=cz+hz0,c=cloth[Math.floor(r()*5)],wall=r()<.5?7:r()<.5?10:4,w=r()<.45?3:2,T=r()<.3?5:3,alongX=Math.abs(hx0)>Math.abs(hz0),sx=Math.sign(hx0),sz=Math.sign(hz0);
+    for(let a=-w;a<=w;a++)for(let b=-w;b<=w;b++){const ea=Math.abs(a)===w,eb=Math.abs(b)===w;if(!ea&&!eb){if(T>3)P(hx+a,y+3,hz+b,a===0&&b===0?0:7);continue;}const door=alongX?a===-sx*w&&b===0:b===-sz*w&&a===0,win=(a===0||b===0)&&!door;
+      for(let k=0;k<T;k++)if(!(door&&k<2))P(hx+a,y+k,hz+b,ea&&eb?5:win&&k%3===1?9:wall);}
+    for(let t=0;t<=w;t++)for(let a=-w-1+t;a<=w+1-t;a++)for(let b=-w-1+t;b<=w+1-t;b++)P(hx+a,y+T+t,hz+b,c);P(hx,y+T+w+1,hz,12);}
+  // corner watchtowers
+  for(const sx of [-1,1])for(const sz of [-1,1]){const tx=cx+sx*14,tz=cz+sz*14;for(const a of [-1,1])for(const b of [-1,1])for(let k=0;k<10;k++)P(tx+a,y+k,tz+b,5);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){P(tx+a,y+6,tz+b,7);if(Math.abs(a)===2||Math.abs(b)===2)if((a+b)&1)P(tx+a,y+7,tz+b,7);P(tx+a,y+10,tz+b,20);}P(tx,y+11,tz,12);
+    // market stall
+    const mx=cx+sx*6,mz=cz+sz*6,c=cloth[Math.floor(r()*5)];for(let a=-1;a<=1;a++){P(mx+a,y,mz,7);for(let b=-1;b<=1;b++)P(mx+a,y+3,mz+b,(a&1)?c:11);}for(const a of [-1,1])for(let k=1;k<3;k++)P(mx+a,y+k,mz,5);}
   return o;}
 
-function generate(s){seed=s;vox=new Uint8Array(N*N*H);const r=rngOf(s),ht=(x,z)=>{const dx=x-96,dz=z-96,m=Math.max(Math.abs(dx),Math.abs(dz))/96,e=1-clamp((m-.72)/.25,0,1);
-    return Math.floor(clamp(3+(fbm(x/34,z/34,s)*40-10)*e+9*Math.exp(-(dx*dx+dz*dz)/700),2,33));};
+function generate(s){seed=s;vox=new Uint8Array(N*N*H);const r=rngOf(s);
   const set=(x,y,z,b)=>{if(inW(x,y,z)&&y>0)vox[key(x,y,z)]=b;};
-  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const h=ht(x,z);heights[x+z*N]=h;
-    for(let y=0;y<=h;y++)vox[key(x,y,z)]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}
-  const villages=[];for(let t=0;t<900&&villages.length<5;t++){const x=20+Math.floor(r()*(N-40)),z=20+Math.floor(r()*(N-40)),h=ht(x,z);
-    if(h<SEA+1||h>22||Math.hypot(x-96,z-96)<24||villages.some(v=>Math.hypot(v.x-x,v.z-z)<40))continue;
-    if([[9,0],[-9,0],[0,9],[0,-9],[6,6],[-6,-6]].some(([a,b])=>Math.abs(ht(x+a,z+b)-h)>4))continue;villages.push({x,y:h+1,z,name:inventName(r)});}
+  // rolling hills on several landmasses with open sea between them
+  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const dx=x-MID,dz=z-MID,m=Math.max(Math.abs(dx),Math.abs(dz))/MID,e=1-clamp((m-.84)/.13,0,1);heights[x+z*N]=Math.floor(clamp(3+(fbm(x/34,z/34,s)*38-9+(vnoise(x/85,z/85,s+31)-.42)*26)*e+9*Math.exp(-(dx*dx+dz*dz)/1400),2,33));}
+  const ht=(x,z)=>heights[x+z*N],villages=[];
+  for(let t=0;t<9000&&villages.length<14;t++){let x,z;if(!villages.length&&t<3000){const a=r()*6.283,d=44+r()*40;x=Math.floor(MID+Math.cos(a)*d);z=Math.floor(MID+Math.sin(a)*d);}else{x=36+Math.floor(r()*(N-72));z=36+Math.floor(r()*(N-72));}
+    const h=ht(x,z),c=[];if(h<SEA+1||h>21||Math.hypot(x-MID,z-MID)<42||villages.some(v=>Math.hypot(v.x-x,v.z-z)<72))continue;for(let a=0;a<8;a++)c.push(ht(x+Math.round(Math.cos(a*.785)*21),z+Math.round(Math.sin(a*.785)*21)));
+    if(c.some(q=>Math.abs(q-h)>(t<4500?6:9))||c.filter(q=>q<=SEA).length>(t<4500?1:3))continue;villages.push({x,y:h+1,z,name:inventName(r)});}
+  // level the ground under each village and ease it into the hills around
+  for(const v of villages)for(let a=-38;a<=38;a++)for(let b=-38;b<=38;b++){const d=Math.hypot(a,b),x=v.x+a,z=v.z+b;if(d>38||x<0||z<0||x>=N||z>=N)continue;const k=ss(22,38,d);heights[x+z*N]=Math.round(mix(v.y-1,heights[x+z*N],k));}
+  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const h=heights[x+z*N];for(let y=0;y<=h;y++)vox[key(x,y,z)]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}
   const near=(x,z,d)=>villages.some(v=>Math.hypot(v.x-x,v.z-z)<d);
   // umbrella-shaped lantern trees with low arms to swing from
-  for(let t=0;t<230;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,14)||Math.hypot(x-96,z-96)<4)continue;
+  for(let t=0;t<1500;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,27)||Math.hypot(x-MID,z-MID)<4)continue;
     for(let k=1;k<=T;k++)set(x,h+k,z,5);const R=2+Math.floor(r()*2);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3)set(x+a,h+T+(d<R-.8?1:0),z+b,6);}
     const [a,b]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)],k=h+2+Math.floor(r()*(T-3));set(x+a,k,z+b,5);set(x+2*a,k,z+2*b,5);set(x-a*R,h+T-1,z-b*R,12);}
   // spindles: climbing towers with ledges
-  for(let t=0;t<26;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,15)||Math.hypot(x-96,z-96)<9)continue;
+  for(let t=0;t<150;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,28)||Math.hypot(x-MID,z-MID)<9)continue;
     for(let k=0;k<T;k++){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])set(x+a,h+k,z+b,3);const q=k%4;if(k>2){const [a,b]=[[2,0],[1,2],[-1,1],[0,-1]][q];set(x+a,h+k,z+b,5);}}
     for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++)set(x+a,h+T,z+b,1);set(x,h+T+1,z,16);}
   for(const v of villages)for(const [x,y,z,b] of villageCells(v.x,v.y,v.z,r))set(x,y,z,b);
@@ -79,7 +88,7 @@ function meshChunk(cx,cz,top){let nv=0,ni=0;const x0=cx*CS,z0=cz*CS,lo=[x0,0,z0]
       p[m]=hi[m];end();}}
   return upload(VB.slice(0,nv*20),IB.slice(0,ni));}
 // Rebuild changed chunks, nearest first, within a time budget so frames stay smooth.
-function remesh(ms,at){const d=[];for(const c of chunks.values())if(c.dirty){c.q=Math.hypot(c.x*CS+8-at[0],c.z*CS+8-at[2]);d.push(c);}if(!d.length)return;d.sort((a,b)=>a.q-b.q);const t0=performance.now();
+function remesh(ms,at){const d=[];for(const c of chunks.values()){c.q=Math.hypot(c.x*CS+8-at[0],c.z*CS+8-at[2]);if(c.q>Q.far+70){if(c.mesh){freeMesh(c.mesh);c.mesh=null;c.dirty=true;}}else if(c.dirty&&c.q<Q.far+24)d.push(c);}if(!d.length)return;d.sort((a,b)=>a.q-b.q);const t0=performance.now();
   for(const c of d){c.dirty=false;freeMesh(c.mesh);const x=c.x*CS,z=c.z*CS;let top=1;for(let y=H-1;y>0&&top===1;y--)for(let k=0;k<256;k++)if(vox[key(x+(k&15),y,z+(k>>4))]){top=y+1;break;}
     c.mesh=meshChunk(c.x,c.z,top);c.mesh.box={c:[x+8,top/2,z+8],r:Math.hypot(8,8,top/2)};if(performance.now()-t0>ms)break;}}
 

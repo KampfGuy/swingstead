@@ -3,15 +3,15 @@
 // One player's browser hosts the world; the others connect to it directly with WebRTC.
 // A public PeerJS broker is used only to introduce the browsers to each other.
 // Link behaves like a WebSocket, so the rest of the game does not know the difference.
-const P2P=!['8080','8443'].includes(location.port)||location.search.includes('p2p');
-const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v1-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
+const P2P=true;
+const BROKER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4', PRE='swingstead-v2-', ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]};
 const PUBMAX=10, rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hashId(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swingstead:'+s));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');}
 
 // ---------- worlds kept in this browser ----------
 const Worlds={mem:new Map(),db:null,
-  open(){return this.db??=new Promise(ok=>{try{const q=indexedDB.open('swingstead',1);q.onupgradeneeded=()=>q.result.createObjectStore('worlds');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);}catch{ok(null);}});},
+  open(){return this.db??=new Promise(ok=>{try{const q=indexedDB.open('swingstead2',1);q.onupgradeneeded=()=>q.result.createObjectStore('worlds');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);}catch{ok(null);}});},
   async get(code){if(this.mem.has(code))return this.mem.get(code);const d=await this.open();if(!d)return null;return new Promise(ok=>{const q=d.transaction('worlds').objectStore('worlds').get(code);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});},
   async put(code,w){this.mem.set(code,w);const d=await this.open();if(d)try{d.transaction('worlds','readwrite').objectStore('worlds').put(w,code);}catch{}}};
 
@@ -47,11 +47,11 @@ class Pipe{
 const col=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#ff9966', str=(s,n)=>String(s??'').replace(/[\p{C}<>]/gu,'').trim().slice(0,n), int=x=>{const n=Math.round(Number(x));if(!Number.isFinite(n))throw Error('bad number');return n;}, hues=(a,n)=>{if(!Array.isArray(a)||a.length>n||!a.every(Number.isFinite))throw Error('bad list');return a;};
 class World{
   constructor(code,pub,save){this.code=code;this.pub=pub;this.c=[];this.n=1;this.mode='';this.ids=[];this.dirty=!save;Object.assign(this,{seed:1+Math.floor(Math.random()*999999),nextId:1,pvp:true,nations:[],ents:[],villages:null},save||{});
-    this.edits=new Map();const e=save?.edits||[];for(let i=0;i+1<e.length;i+=2)this.edits.set(e[i],e[i+1]);for(const x of this.ents)x.seats=[];this.t=0;this.timer=setInterval(()=>this.tick(),1000);}
+    this.edits=new Map();const e=save?.edits||[];for(let i=0;i+1<e.length;i+=2)this.edits.set(e[i],e[i+1]);for(const x of this.ents)x.seats=[];this.t=0;this.orders=new Map();this.timer=setInterval(()=>this.tick(),1000);this.startWar();}
   snap(){return {seed:this.seed,nextId:this.nextId,pvp:this.pvp,nations:this.nations,ents:this.ents,villages:this.villages,edits:[...this.edits].flat(),at:Date.now()};}
   async save(){if(this.dirty){this.dirty=false;await Worlds.put(this.code,structuredClone(this.snap()));}}
-  tick(){this.t++;if(this.t%60===0&&this.villages&&this.c.length){let ch=false;for(const v of this.villages){const o=this.owner(v.x,v.z);if(o){o.gold+=5;ch=true;}}if(ch)this.cNations();}if(this.t%3===0)this.cast({t:'ping'});if(this.t%10===0)this.save();}
-  stop(){clearInterval(this.timer);this.dirty=true;return this.save();}
+  tick(){this.t++;if(this.t%60===0&&this.villages&&this.c.length){let ch=false;for(const v of this.villages){const o=this.natId(v.own);if(o){o.gold+=5;ch=true;}}if(ch)this.cNations();}if(this.t%3===0)this.cast({t:'ping'});if(this.t%10===0)this.save();}
+  stop(){clearInterval(this.timer);clearInterval(this.simT);this.dirty=true;return this.save();}
   cast(o,not,fast){const s=JSON.stringify(o);for(const c of this.c)if(c!==not)c.send(s,fast);}
   to(c,o){c.send(JSON.stringify(o));}say(c,msg){this.to(c,{t:'say',msg});}
   nat(u){return this.nations.find(n=>n.mh.includes(u));}owner(x,z){return this.nations.find(n=>n.claims.some(c=>Math.abs(c[0]-x)<=CLAIM&&Math.abs(c[1]-z)<=CLAIM));}
@@ -66,7 +66,7 @@ class World{
     if(this.ids.includes(c.id)){this.ids=this.ids.filter(x=>x!==c.id);if(this.mode&&!this.ids.length&&this.c.length)this.ids=[this.c[0].id];}if(this.c.length<2){this.mode='';this.ids=[];}this.spark();}
   voice(c,buf){const d=new Uint8Array(buf);if(d.length<5||d.length>1400||d[0]!==1||d[1]>2)return;const t=performance.now();if(t-c.vt>1000){c.vt=t;c.vn=0;}if(++c.vn>80)return;const o=new Uint8Array(d.length+3);new DataView(o.buffer).setUint32(0,c.id,true);o.set(d.subarray(1),4);const n=d[1]===1?this.nat(c.u):null;if(d[1]===1&&!n)return;
     for(const v of this.c){if(v===c||n&&!n.mh.includes(v.u))continue;if(d[1]===0&&!(c.pos&&v.pos&&dist(c.pos,v.pos)<=45))continue;v.send(o.buffer);}}
-  village(m){const x=int(m.x),y=int(m.y),z=int(m.z);if(!inW(x,y,z)||y<1)return;this.villages.push({id:this.nextId++,x,y,z,name:str(m.name,20)});this.dirty=true;}
+  village(m){const x=int(m.x),y=int(m.y),z=int(m.z);if(!inW(x,y,z)||y<1)return;this.villages.push({id:this.nextId++,x,y,z,name:str(m.name,20),own:0,s:6,n:8});this.dirty=true;}
   msg(c,m){const ent=()=>this.ents.find(e=>e.id===int(m.id)),mine=()=>this.nat(c.u),who=()=>this.c.find(p=>p.id===int(m.to));switch(m.t){
     case 'pose':{const p=hues(m.p,24);if(p.length<15)return;c.pos=p.slice(0,3);this.cast({t:'pose',id:c.id,p},c,true);break;}
     case 'edit':{const a=hues(m.c,12000),ok=[],n=mine();let no=false;for(let i=0;i+1<a.length;i+=2){const k=a[i],b=a[i+1];if(!Number.isInteger(k)||!Number.isInteger(b)||k<N*N||k>=N*N*H||b<0||b>30)continue;const o=this.owner(k%N,Math.floor(k/N)%N);if(o&&o!==n&&!(n&&o.war.includes(n.id))){no=true;continue;}this.edits.set(k,b);ok.push(k,b);}if(ok.length){this.dirty=true;this.cast({t:'edit',c:ok});}if(no)this.say(c,'Another nation owns that land.');break;}
@@ -80,7 +80,7 @@ class World{
     case 'ev':{const e=ent(),p=hues(m.p,6);if(!e||e.seats[0]!==c.id||p.length!==6)return;e.p=p;this.dirty=true;this.cast({t:'ev',id:e.id,p},c,true);break;}
     case 'ehit':{const e=ent();if(!e||!this.hurts(c.u,e.uh))return;e.hp-=clamp(int(m.d),0,100);this.dirty=true;if(e.hp<=0){this.ents=this.ents.filter(x=>x!==e);this.cast({t:'egone',id:e.id,boom:true});}else this.cast({t:'ehp',id:e.id,hp:e.hp});break;}
     case 'scrap':{const e=ent();if(!e||e.uh!==c.u)return;this.ents=this.ents.filter(x=>x!==e);this.dirty=true;this.cast({t:'egone',id:e.id,boom:false});break;}
-    case 'genv':if(!this.villages){this.villages=[];for(const v of m.v.slice(0,12))this.village(v);this.cast({t:'villages',v:this.villages});}break;
+    case 'genv':if(!this.villages){this.villages=[];for(const v of m.v.slice(0,16))this.village(v);this.cast({t:'villages',v:this.villages});}break;
     case 'village':if(!this.villages||this.villages.length>=30)return this.say(c,'This world has enough villages.');this.village(m);this.cast({t:'villages',v:this.villages});this.cast({t:'say',msg:c.name+' founded the village of '+str(m.name,20)});break;
     case 'found':{if(mine())return this.say(c,'Leave your nation first.');const name=str(m.name,20);if(!name||this.nations.length>=24||this.nations.some(n=>n.name===name))return this.say(c,'Pick another name.');this.nations.push({id:this.nextId++,name,c1:col(m.c1),c2:col(m.c2),pat:Math.abs(int(m.pat))%4,gold:20,open:true,names:[c.name],mh:[c.u],claims:[],war:[],offers:[]});this.cNations();this.cast({t:'say',msg:'The nation of '+name+' is born!'});break;}
     case 'joinn':{const n=this.nations.find(n=>n.id===int(m.id));if(!n||mine())return;if(!n.open)return this.say(c,n.name+' is closed to new members.');n.mh.push(c.u);n.names.push(c.name);this.cNations();break;}

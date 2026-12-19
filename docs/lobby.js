@@ -17,7 +17,7 @@ function buildCove(){vox=new Uint8Array(N*N*H);const F=13,set=(x,y,z,b)=>{if(inW
   for(const [x,z,T] of [[86,101,6],[101,107,7],[85,90,5]]){for(let y=1;y<=T;y++)set(x,F+y,z,5);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(Math.hypot(a,b)<3.3)set(x+a,F+T+(Math.hypot(a,b)<2.2?1:0),z+b,6);set(x+2,F+T-1,z,12);}
   for(let i=0;i<5;i++)for(const a of [0,1])for(const b of [0,1])set(90+i*3+a,F+3+i,103+b+(i&1)*2,7);findLamps();}
 
-function enterHub(){if(ws&&ws.readyState===1)send({t:'hub'});G.hub=true;G.joined=true;G.room='';G.id=0;G.mode='';G.ids=[];G.nations=[];G.villages=[];G.shots=[];for(const id of [...VO.peers.keys()])dropPeer(id);G.players.clear();for(const e of G.ents.values())freeMesh(e.mesh);G.ents.clear();
+function enterHub(){if(ws&&ws.readyState===1)send({t:'hub'});G.hub=true;G.joined=true;G.room='';G.id=0;G.mode='';G.ids=[];G.nations=[];G.villages=[];G.shots=[];for(const id of [...VO.peers.keys()])dropPeer(id);G.players.clear();for(const e of G.ents.values())freeMesh(e.mesh);G.ents.clear();G.units.clear();G.cap=null;
   addPlayer({id:0,name:ME.name,color:ME.color,nat:0});P.ent=P.deck=P.sit=null;M.open=false;M.tex.c.hidden=true;C.page='Play';C.msg='';C.ask='';C.polled=0;C.dirty=true;G.toastT=0;buildCove();respawn();P.yaw=0;P.pitch=0;remesh(500,P.tele);
   $('start').hidden=true;$('hud').hidden=$('dot').hidden=false;$('toast').hidden=true;setVRButton();hudKey='';}
 
