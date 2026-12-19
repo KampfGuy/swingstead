@@ -1,0 +1,3 @@
+# private key for the local server, and saved worlds
+local-cert.pfx
+worlds/
