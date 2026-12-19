@@ -2,45 +2,28 @@
 
 **Play it in a browser or VR headset: https://kampfguy.github.io/swingstead/**
 
-## The web version
+An original VR game: swing by your arms, build with blocks, make guns and machines, win over villages and lead nations with friends.
+There is nothing to install. Open the link, press **Turn on voice chat** if you want to talk, then press **Play in VR**.
+You land on a small island with a computer. Poke its screen, or point at it and pull the trigger.
 
-The page above is plain files in the `docs` folder, hosted by GitHub Pages. No game server is needed:
-
-- The first player in a world hosts it from their browser. Others connect directly to them, from any network.
-- If the host leaves, another player takes over and the world carries on.
-- Worlds are saved in the browsers of the people who played in them. Clearing site data removes them.
-- Private worlds hold 16 players and public lobbies hold 10.
-- The free public [PeerJS](https://peerjs.com) service introduces players to each other, and public STUN servers from Cloudflare and Google help them connect. Some strict networks block direct connections.
-- Players in the same world can technically see each other's internet address. Use a private code to play only with friends.
-
-Everything below about a host PC is for the optional Windows server, which works without the internet.
-
-An original VR game: swing by your arms, build with blocks, make guns and machines, and run nations with friends.
-There is nothing to install. The server uses the .NET that is part of Windows, and the headset uses its own browser.
-
-## Play in the headset (no Link, no Air Link)
-
-1. Double-click `Start Swingstead.bat` and keep its window open.
-2. If Windows Firewall asks, allow access on **private networks**.
-3. In the headset, on the same Wi-Fi, open the browser and go to the `https://...:8443` address shown in the window.
-4. The browser warns that the connection is not private, because your PC made its own certificate. Choose Advanced, then proceed. Only do this for your own PC's address.
-5. Press **Turn on voice chat** if you want to talk, and allow the microphone. Then press **Play in VR**.
-6. You land on a small island with a computer. Poke its screen, or point at it and pull the trigger.
-
-## The computer
-
-- **Play:** join a public lobby. It puts you with whoever is already playing. Lobbies hold 10 players, and a new one opens when they are full.
-- **Private:** type a friend's code, or make a new world and share its code. Private worlds hold 24 players. Your last codes are kept as buttons.
+- **Play:** join a public lobby (10 players each).
+- **Private:** type a friend's code, or make a new world and share its code (16 players).
 - **Name** and **Fur:** change how others see you.
 
-To come back, open the menu, choose Play, then **Leave to the lobby**.
+## Moving
 
-## Who can join a host PC
+Push off the ground to run and jump. Hands never stick: lift one and it lets go. To climb, slap a wall and pull down, hand after hand.
+A still hand slides off. Shove hard with both hands to kick away from a wall.
 
-Everyone must open the address of the same host PC, on the same network. "Public" here means public to those players only.
-In public lobbies, damage only counts between nations at war. In private worlds, anyone can switch damage on or off.
+## Villages, armies and war
 
-Worlds are saved every 10 seconds in the `worlds` folder.
+- Every village has villagers and soldiers. The soldiers fight back if you hurt anyone.
+- **Win a village over:** found your nation inside an independent village, or stand in its middle for 12 seconds once you have one. If you hurt nobody there, its soldiers become your army.
+- **Conquer it:** attack, defeat its soldiers, then hold the middle.
+- **Command your army** on the Army page: follow me, hold here, guard, or march on a village. Recruit soldiers for 5 glint and tanks for 25. Tanks are driven by their own crews.
+- **Raiders** attack villages every few minutes. If they win, the village is lost. Beating them earns glint.
+- **AI nations** hold villages, declare war, make peace and march on each other, and sometimes on you.
+- Each village you hold pays 5 glint a minute. In public lobbies, players only hurt each other when their nations are at war.
 
 ## Controls
 
@@ -62,13 +45,18 @@ Worlds are saved every 10 seconds in the `worlds` folder.
 ## Voice chat
 
 Turn the microphone on from the main menu, before entering VR. Click the left stick (or press V on a keyboard) to mute or talk.
-The Voice page in the menu chooses who hears you:
+The Voice page in the menu chooses who hears you: players within 45 m, your nation, or everyone. You can mute any player there.
+Sound is sent only while you speak, passes through the world's host and is never recorded.
 
-- **Nearby:** players within 45 m, heard from where they stand.
-- **Nation radio:** your nation's members, anywhere.
-- **Everyone:** the whole world.
+## How it works
 
-You can mute any player there. Sound is sent only while you speak. It passes through the game server on the host PC and is never recorded.
+- The page is plain files in the `docs` folder, hosted by GitHub Pages. The first player in a world hosts it from their browser, and others connect to them.
+- If the host leaves, another player takes over and the world carries on.
+- Worlds are saved in the browsers of the people who played in them. Clearing site data removes them.
+- The free public [PeerJS](https://peerjs.com) service introduces players to each other, and public STUN servers from Cloudflare and Google help them connect. Some strict networks block direct connections.
+- Players in the same world can technically see each other's internet address. Use a private code to play only with friends.
+
+To try changes before publishing, run `Start Swingstead.bat` on Windows and open http://localhost:8080. It serves the same page from your PC.
 
 ## Make your own machine
 
