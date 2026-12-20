@@ -6,7 +6,7 @@ const C={page:'Play',code:'',name:ME.name,msg:'',list:[],online:0,cur:null,btn:[
   recent:store.get('codes',[]),tex:makeTex(1200,750),pos:[96.5,15.15,90.22],w:2.4,h:1.5,polled:0};
 store.set('name',ME.name);
 
-function buildCove(){vox=new Uint8Array(N*N*H);const F=13,set=(x,y,z,b)=>{if(inW(x,y,z))vox[key(x,y,z)]=b;};
+function buildCove(){if(vox.length===N*N*H)vox.fill(0);else vox=new Uint8Array(N*N*H);const F=13,set=(x,y,z,b)=>{if(inW(x,y,z))vox[key(x,y,z)]=b;};
   for(let x=70;x<124;x++)for(let z=70;z<124;z++){const a=x-96,b=z-96,d=Math.hypot(a,b)+Math.sin(Math.atan2(b,a)*5)*1.3;if(d>23)continue;const h=d<15?F:F-Math.ceil((d-15)/2.2);
     for(let y=0;y<=h;y++)set(x,y,z,y===0?17:y<h-1?3:h<F?4:y===h?1:2);if(Math.hypot(a,b)<5.2||(Math.abs(a)<2&&b<0&&b>-8))set(x,F,z,(x+z)&1?4:10);}
   // a half ring of sail-topped pillars behind the computer

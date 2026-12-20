@@ -1,5 +1,5 @@
 'use strict';
-const N=1024,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
+const N=2048,MID=N/2,H=48,SEA=12,WATERY=11.8,CS=16,CLAIM=24;
 // id: [name, colour, top colour, glows]
 const BLOCK={1:['Duskmoss','#8a5f7d','#3fa796'],2:['Loam','#8a5f7d'],3:['Violet slate','#6b6592'],4:['Peach sand','#f3c9a0'],5:['Lanternwood','#4d3b63'],6:['Coral frond','#ff8f7a'],
   7:['Pale plank','#e0b77d'],8:['Hull plate','#7d93a8'],9:['Skyglass','#a9e8ee'],10:['Rose brick','#c9656b'],11:['White cloth','#f5efe2'],12:['Glowcap','#ffd76a','#ffd76a',1],
@@ -51,27 +51,33 @@ function extraCells(v){const o=[],P=(i,w,y,b)=>{const [x,z]=along(v,i,w);if(inW(
 
 function generate(s){seed=s;if(vox.length===N*N*H)vox.fill(0);else vox=new Uint8Array(N*N*H);const r=rngOf(s);
   const set=(x,y,z,b)=>{if(inW(x,y,z)&&y>0)vox[key(x,y,z)]=b;};
-  // rolling hills on several landmasses with open sea between them
-  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const dx=x-MID,dz=z-MID,m=Math.max(Math.abs(dx),Math.abs(dz))/MID,e=1-clamp((m-.84)/.13,0,1);heights[x+z*N]=Math.floor(clamp(3+(fbm(x/34,z/34,s)*38-9+(vnoise(x/125,z/125,s+31)-.43)*32)*e+9*Math.exp(-(dx*dx+dz*dz)/1400),2,33));}
+  // Continents and islands with wide oceans between them, hills on top, and rivers winding down to the sea.
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const dx=x-MID,dz=z-MID,m=Math.max(Math.abs(dx),Math.abs(dz))/MID,e=1-clamp((m-.88)/.1,0,1),c2=dx*dx+dz*dz,cont=(vnoise(x/430,z/430,s+51)*.62+vnoise(x/170,z/170,s+57)*.38-.5)*80+14*Math.exp(-c2/60000),cl=cont>0?cont*.38:cont;
+    let h=3+(fbm(x/34,z/34,s)*34-8+(vnoise(x/125,z/125,s+31)-.43)*24+cl)*e+9*Math.exp(-c2/1400);
+    h=mix(h,Math.min(h,19),Math.exp(-c2/9000));if(h>=SEA&&c2>3600){const rv=vnoise(x/165,z/165,s+71)*.62+vnoise(x/58,z/58,s+77)*.38,d=Math.abs(rv-.5),w=.012+.008*vnoise(x/300,z/300,s+79);if(d<w)h=SEA-3;else if(d<w*3.4)h=Math.min(h,mix(SEA-.5,h,ss(w,w*3.4,d)));}
+    heights[x+z*N]=Math.floor(clamp(h,2,36));}
   const ht=(x,z)=>heights[clamp(x,0,N-1)+clamp(z,0,N-1)*N],villages=[],pts=[];let ports=0,fields=0;
-  for(let t=0;t<60000&&villages.length<40;t++){let x,z;const first=!villages.length&&t<6000;if(first){const a=r()*6.283,d=44+r()*60;x=Math.floor(MID+Math.cos(a)*d);z=Math.floor(MID+Math.sin(a)*d);}else{x=40+Math.floor(r()*(N-80));z=40+Math.floor(r()*(N-80));}
-    const early=t<26000,k=first?0:ports<9&&(fields>=8||r()<.5)?1:fields<8?2:early?1:0,h=ht(x,z),v={x,y:h+1,z,k,d:Math.floor(r()*4)};if(early&&!first&&ports>=9&&fields>=8)t=26000;if(h<SEA+1||h>(k===1?SEA+4:21)||Math.hypot(x-MID,z-MID)<42)continue;const c=[];for(let a=0;a<8;a++)c.push(ht(x+Math.round(Math.cos(a*.785)*21),z+Math.round(Math.sin(a*.785)*21)));
-    const loose=t>44000;if(!early&&ports+fields<17&&r()<.6)v.k=0;if(c.some(q=>Math.abs(q-h)>(loose?9:6))||c.filter(q=>q<=SEA).length>(loose||k===1?3:1))continue;
+  for(let t=0;t<220000&&villages.length<100;t++){let x,z;const first=!villages.length&&t<6000;if(first){const a=r()*6.283,d=44+r()*60;x=Math.floor(MID+Math.cos(a)*d);z=Math.floor(MID+Math.sin(a)*d);}else{x=40+Math.floor(r()*(N-80));z=40+Math.floor(r()*(N-80));}
+    const early=t<90000,k=first?0:ports<24&&(fields>=16||r()<.55)?1:fields<16?2:early?1:0,h=ht(x,z),v={x,y:h+1,z,k,d:Math.floor(r()*4)};if(early&&!first&&ports>=24&&fields>=16)t=90000;if(h<SEA+1||h>(k===1?SEA+4:21)||Math.hypot(x-MID,z-MID)<42)continue;const c=[];for(let a=0;a<8;a++)c.push(ht(x+Math.round(Math.cos(a*.785)*21),z+Math.round(Math.sin(a*.785)*21)));
+    const loose=t>150000;if(!early&&ports+fields<40&&r()<.6)v.k=0;if(c.some(q=>Math.abs(q-h)>(loose?9:6))||c.filter(q=>q<=SEA).length>(loose||k===1?3:1))continue;
     const at=(i,w=0)=>along(v,i,w),H2=(i,w)=>ht(...at(i,w));if(v.k){const e=at(k===1?76:94);if(e[0]<12||e[1]<12||e[0]>N-12||e[1]>N-12)continue;}
     if(v.k===1&&[48,56,66,76].some(i=>H2(i,0)>SEA-2||H2(i,9)>SEA||H2(i,-9)>SEA))continue;if(v.k===2&&[36,50,64,80].some(i=>[-8,8].some(w=>{const q=H2(i,w);return q<SEA-2||Math.abs(q-h)>11;})))continue;
     const mine=[[x,z,40]];if(v.k)mine.push([...at(52),28],[...at(80),24]);if(mine.some(p=>pts.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<p[2]+q[2])))continue;pts.push(...mine);if(v.k===1)ports++;if(v.k===2)fields++;v.name=inventName(r);villages.push(v);}
   // level the ground under each village and ease it into the hills around; dig harbours and lay out airfields
   for(const v of villages){for(let a=-38;a<=38;a++)for(let b=-38;b<=38;b++){const d=Math.hypot(a,b),x=v.x+a,z=v.z+b;if(d>38||x<0||z<0||x>=N||z>=N)continue;const k=ss(22,38,d);heights[x+z*N]=Math.round(mix(v.y-1,heights[x+z*N],k));}
     if(v.k)for(let i=24;i<=(v.k===1?76:98);i++)for(let w=-30;w<=30;w++){const [x,z]=along(v,i,w);if(x<1||z<1||x>=N-1||z>=N-1)continue;const j=x+z*N;if(v.k===1){const k=Math.max(ss(13,19,Math.abs(w)),1-ss(25,33,i));heights[j]=Math.min(heights[j],Math.round(mix(5,heights[j],k)));}else heights[j]=Math.round(mix(v.y-1,heights[j],Math.max(ss(21,30,Math.abs(w)),ss(89,98,i))));}}
-  for(let y=0;y<H;y++){const L=y*N*N;for(let z=0,i=0;z<N;z++)for(let x=0;x<N;x++,i++){const h=heights[i];if(y<=h)vox[L+i]=y===0?17:y<h-2?(h2(x*31+y,z*17-y,s)<.012?16:3):h<=SEA?4:y===h?(h>27?18:1):2;}}
+  let top=0;for(let i=0;i<N*N;i++)if(heights[i]>top)top=heights[i];
+  for(let y=0;y<=top;y++){const L=y*N*N;for(let i=0;i<N*N;i++){const h=heights[i];if(y<=h)vox[L+i]=y===0?17:y<h-2?3:h<=SEA?4:y===h?(h>27?18:1):2;}}
+  // glint ore, scattered through the stone
+  for(let t=0,n=N*N*.11;t<n;t++){const x=Math.floor(r()*N),z=Math.floor(r()*N),h=heights[x+z*N];if(h>5)vox[key(x,1+Math.floor(r()*(h-4)),z)]=16;}
   const strip=(x,z)=>villages.some(v=>{if(!v.k)return false;const [a,b]=DIRS[v.d],p=x-v.x,q=z-v.z,i=p*a+q*b,w=-p*b+q*a;return i>18&&i<94&&Math.abs(w)<26;});
   const near=(x,z,d)=>villages.some(v=>Math.hypot(v.x-x,v.z-z)<d)||strip(x,z);
   // umbrella-shaped lantern trees with low arms to swing from
-  for(let t=0;t<6000;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,27)||Math.hypot(x-MID,z-MID)<4)continue;
+  for(let t=0;t<24000;t++){const x=6+Math.floor(r()*(N-12)),z=6+Math.floor(r()*(N-12)),h=heights[x+z*N],T=5+Math.floor(r()*6);if(h<=SEA||h>26||near(x,z,27)||Math.hypot(x-MID,z-MID)<4)continue;
     for(let k=1;k<=T;k++)set(x,h+k,z,5);const R=2+Math.floor(r()*2);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3)set(x+a,h+T+(d<R-.8?1:0),z+b,6);}
     const [a,b]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)],k=h+2+Math.floor(r()*(T-3));set(x+a,k,z+b,5);set(x+2*a,k,z+2*b,5);set(x-a*R,h+T-1,z-b*R,12);}
   // spindles: climbing towers with ledges
-  for(let t=0;t<600;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,28)||Math.hypot(x-MID,z-MID)<9)continue;
+  for(let t=0;t<2200;t++){const x=10+Math.floor(r()*(N-20)),z=10+Math.floor(r()*(N-20)),h=heights[x+z*N],T=9+Math.floor(r()*9);if(near(x,z,28)||Math.hypot(x-MID,z-MID)<9)continue;
     for(let k=0;k<T;k++){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])set(x+a,h+k,z+b,3);const q=k%4;if(k>2){const [a,b]=[[2,0],[1,2],[-1,1],[0,-1]][q];set(x+a,h+k,z+b,5);}}
     for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++)set(x+a,h+T,z+b,1);set(x,h+T+1,z,16);}
   for(const v of villages){for(const [x,y,z,b] of villageCells(v.x,v.y,v.z,r))set(x,y,z,b);for(const [x,y,z,b] of extraCells(v))set(x,y,z,b);}
@@ -79,9 +85,9 @@ function generate(s){seed=s;if(vox.length===N*N*H)vox.fill(0);else vox=new Uint8
 const groundY=(x,z)=>{x=clamp(Math.floor(x),0,N-1);z=clamp(Math.floor(z),0,N-1);for(let y=H-1;y>=0;y--)if(vox[key(x,y,z)])return y+1;return 1;};
 
 // ---------- chunk meshes ----------
-const chunks=new Map();for(let x=0;x<N/CS;x++)for(let z=0;z<N/CS;z++)chunks.set(x+z*64,{x,z,dirty:true,mesh:null});
+const chunks=new Map();for(let x=0;x<N/CS;x++)for(let z=0;z<N/CS;z++)chunks.set(x+z*(N/CS),{x,z,dirty:true,mesh:null});
 const lamps=new Set();function findLamps(){lamps.clear();for(let i=0;i<vox.length;i++)if(vox[i]===12)lamps.add(i);for(const c of chunks.values())c.dirty=true;}
-function setB(x,y,z,b){if(!inW(x,y,z))return;const k0=key(x,y,z),lamp=vox[k0]===12||b===12;vox[k0]=b;if(lamp){if(b===12)lamps.add(k0);else lamps.delete(k0);for(const c of chunks.values())if(Math.abs(c.x*CS+8-x)<18&&Math.abs(c.z*CS+8-z)<18)c.dirty=true;}const cx=x>>4,cz=z>>4,m=(a,c)=>{const k=chunks.get(a+c*64);if(k&&a>=0&&c>=0)k.dirty=true;};m(cx,cz);if((x&15)===0)m(cx-1,cz);if((x&15)===15)m(cx+1,cz);if((z&15)===0)m(cx,cz-1);if((z&15)===15)m(cx,cz+1);}
+function setB(x,y,z,b){if(!inW(x,y,z))return;const k0=key(x,y,z),lamp=vox[k0]===12||b===12;vox[k0]=b;if(lamp){if(b===12)lamps.add(k0);else lamps.delete(k0);for(const c of chunks.values())if(Math.abs(c.x*CS+8-x)<18&&Math.abs(c.z*CS+8-z)<18)c.dirty=true;}const cx=x>>4,cz=z>>4,m=(a,c)=>{const k=chunks.get(a+c*(N/CS));if(k&&a>=0&&c>=0)k.dirty=true;};m(cx,cz);if((x&15)===0)m(cx-1,cz);if((x&15)===15)m(cx+1,cz);if((z&15)===0)m(cx,cz-1);if((z&15)===15)m(cx,cz+1);}
 let VB=new ArrayBuffer(1<<20),VF,VI,VU,IB=new Uint32Array(1<<16);const views=()=>{VF=new Float32Array(VB);VI=new Int8Array(VB);VU=new Uint8Array(VB);};views();
 const STEP=[1,N*N,N],AOV=[.56,.72,.87,1];
 function meshChunk(cx,cz,top){let nv=0,ni=0;const x0=cx*CS,z0=cz*CS,lo=[x0,0,z0],hi=[x0+CS,top,z0+CS],near=[];
