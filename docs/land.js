@@ -20,13 +20,16 @@ function territory(vs){const L=landCells(),own=new Int16Array(TW*TW).fill(-1),be
   vs.forEach((v,i)=>{if(v.ruin)return;const k=cellOf(v.x,v.z);if(best[k]>0){best[k]=0;own[k]=i;push(0,k,i);}});
   while(heap.length){const [d,k,v]=pop();if(d>best[k]||own[k]!==v)continue;const X=k%TW,Z=(k-X)/TW;
     for(const [a,b] of DIRS){const A=X+a,B=Z+b;if(A<0||B<0||A>=TW||B>=TW)continue;const e=A+B*TW;if(L.w[e]===2)continue;const c=d+(L.w[e]===1?24:1+Math.abs(L.h[e]-L.h[k])*.35+(L.h[e]>27?1.5:0));if(c>reach[v]||c>=best[e])continue;best[e]=c;own[e]=v;push(c,e,v);}}
+  // A divided city: the squares on the far side of its wall belong to the nation holding that half. They are numbered 20000 and up.
+  vs.forEach((v,i)=>{const s=v.sp;if(!s||v.ruin)return;const dx=Math.round(Math.cos(s.a)),dz=Math.round(Math.sin(s.a));for(let k=0;k<own.length;k++)if(own[k]===i&&((k%TW)*8+4-v.x)*dx+(Math.floor(k/TW)*8+4-v.z)*dz>0)own[k]=20000+i;});
   return own;}
+const tVil=i=>i>=0?G.villages[i%20000]||null:null,tNat=i=>{const v=tVil(i);return v?(i>=20000?v.sp?.n:v.own)||0:0;};
 // Which nation, or which free village, a spot belongs to.
-function landAt(x,z){const t=TERR.v;if(!t)return {id:0,say:'Open land'};const i=t[cellOf(x,z)],v=i>=0?G.villages[i]:null;if(!v)return {id:0,say:'Open land'};const n=nation(v.own);return n?{id:n.id,n,say:'Entering '+n.name}:{id:-v.id,say:'Entering the free lands of '+v.name};}
-function landNation(x,z){const t=TERR.v,i=t?t[cellOf(x,z)]:-1,v=i>=0?G.villages[i]:null;return v?nation(v.own)||null:null;}
+function landAt(x,z){const t=TERR.v;if(!t)return {id:0,say:'Open land'};const i=t[cellOf(x,z)],v=tVil(i);if(!v)return {id:0,say:'Open land'};const n=nation(tNat(i));return n?{id:n.id,n,say:'Entering '+n.name+(v.sp?`, in its half of ${v.name}`:'')}:{id:-v.id,say:'Entering the free lands of '+v.name};}
+function landNation(x,z){const t=TERR.v,i=t?t[cellOf(x,z)]:-1;return nation(tNat(i))||null;}
 // Recompute when villages change hands. Also lists border posts near each border.
-function reTerritory(){if(G.hub||!G.villages?.length)return;const sig=seed+'|'+G.villages.map(v=>v.id+':'+(v.own||0)+':'+(v.ct||0)+(v.ruin?'r':'')).join(',');if(sig===TERR.sig)return;
-  const own=territory(G.villages),edges=[],col=i=>{if(i<0)return null;const v=G.villages[i],n=v&&nation(v.own);return n?n.c1:'#e9dcc4';},nat=i=>i<0?0:(G.villages[i]?.own||-1-i);
+function reTerritory(){if(G.hub||!G.villages?.length)return;const sig=seed+'|'+G.villages.map(v=>v.id+':'+(v.own||0)+':'+(v.ct||0)+(v.ruin?'r':'')+(v.sp?'s'+v.sp.n+'/'+v.sp.a:'')).join(',');if(sig===TERR.sig)return;
+  const own=territory(G.villages),edges=[],col=i=>{if(i<0)return null;const n=nation(tNat(i));return n?n.c1:'#e9dcc4';},nat=i=>i<0?0:(tNat(i)||-1-(i%20000));
   for(let j=0;j<TW;j++)for(let i=0;i<TW;i++){const k=i+j*TW;for(const [a,b] of [[1,0],[0,1]]){if(i+a>=TW||j+b>=TW)continue;const e=k+a+b*TW;if(nat(own[k])===nat(own[e])||own[k]<0&&own[e]<0)continue;
     const x=(i+a)*8+(a?0:4),z=(j+b)*8+(b?0:4),g=groundY(x,z);if(g<=SEA)continue;edges.push([x,g,z,col(own[k])||col(own[e]),col(own[e])||col(own[k])]);}}
   // Where each nation's flag goes on the map: the middle of its biggest stretch of land.
@@ -72,17 +75,17 @@ const DOMAIN={s:'l',r:'l',t:'l',b:'s',p:'a'};
 
 // ---------- every player: borders on the map and in the world ----------
 {const sec=stepUnits;let at=0;stepUnits=function(dt){sec(dt);if(now()>at){at=now()+1.5;try{reTerritory();}catch(e){console.warn('territory',e);}}};}
-{const base=drawMap;drawMap=function(){base();const t=TERR.v;if(!t||!M.map)return;const g=M.map.getContext('2d'),W=N/4,d=g.getImageData(0,0,W,W),c=d.data,col=new Map(),nat=i=>i<0?0:(G.villages[i]?.own||-1-i);
-  const rgb=i=>{if(i<0)return null;let r=col.get(i);if(r!==undefined)return r;const v=G.villages[i],n=v&&nation(v.own);r=n?hex(n.c1).map(x=>x*255):[236,226,206];col.set(i,r);return r;};
-  for(let q=0;q<W;q++)for(let p=0;p<W;p++){const k=Math.floor(p/2)+Math.floor(q/2)*TW,o=t[k];if(o<0)continue;const r=rgb(o),own=G.villages[o]?.own,j=(p+q*W)*4,edge=p%2===1&&k%TW<TW-1&&nat(t[k+1])!==nat(o)||q%2===1&&k+TW<TW*TW&&nat(t[k+TW])!==nat(o)||p%2===0&&k%TW>0&&nat(t[k-1])!==nat(o)||q%2===0&&k>=TW&&nat(t[k-TW])!==nat(o),a=edge?.95:own?.55:.22;
+{const base=drawMap;drawMap=function(){base();const t=TERR.v;if(!t||!M.map)return;const g=M.map.getContext('2d'),W=N/4,d=g.getImageData(0,0,W,W),c=d.data,col=new Map(),nat=i=>i<0?0:(tNat(i)||-1-(i%20000));
+  const rgb=i=>{if(i<0)return null;let r=col.get(i);if(r!==undefined)return r;const n=nation(tNat(i));r=n?hex(n.c1).map(x=>x*255):[236,226,206];col.set(i,r);return r;};
+  for(let q=0;q<W;q++)for(let p=0;p<W;p++){const k=Math.floor(p/2)+Math.floor(q/2)*TW,o=t[k];if(o<0)continue;const r=rgb(o),own=tNat(o),j=(p+q*W)*4,edge=p%2===1&&k%TW<TW-1&&nat(t[k+1])!==nat(o)||q%2===1&&k+TW<TW*TW&&nat(t[k+TW])!==nat(o)||p%2===0&&k%TW>0&&nat(t[k-1])!==nat(o)||q%2===0&&k>=TW&&nat(t[k-TW])!==nat(o),a=edge?.95:own?.55:.22;
     for(let i=0;i<3;i++)c[j+i]=c[j+i]*(1-a)+(edge?r[i]*.55:r[i])*a;}
   g.putImageData(d,0,0);};}
 function drawBorders(){const e=TERR.edges;if(!e.length||G.hub||P.head[1]>200)return;const T=worldT();let n=0;for(const b of e){const dx=b[0]-P.head[0],dz=b[2]-P.head[2];if(dx*dx+dz*dz>9000)continue;if(++n>160)break;const p=[b[0],b[1],b[2]];
     put(SHAPE.cube,trs(add(p,[0,.9,0]),Y0,[.16,1.8,.16]),[.92,.88,.8]);put(SHAPE.cube,trs(add(p,[0,1.65,0]),Y0,[.34,.3,.34]),hex(b[3]),.5);if(b[4]!==b[3])put(SHAPE.cube,trs(add(p,[0,1.3,0]),Y0,[.3,.22,.3]),hex(b[4]),.5);}}
 {const base=buildScene;buildScene=function(){base();if(!G.hub)drawBorders();};}
 
-// Rebellions the host can turn off: the ones that rise by themselves, and the ones someone pays to stir up.
-RULES.reb=['Natural rebellions',false,'Unhappy villages rise against their rulers'];RULES.stir=['Stirred-up rebellions',true,'Others can pay to stir up revolt in your villages'];
-{const W=World.prototype,rebel0=W.rebel,rule0=W.rule;
-  W.rebel=function(v){if(!ruleOn(this.rules,this.stirring?'stir':'reb'))return;return rebel0.call(this,v);};
-  W.rule=function(c,m){if(m?.op==='stir'){if(!ruleOn(this.rules,'stir'))return this.say(c,'The host turned off stirring up rebels.');this.stirring=true;try{return rule0.call(this,c,m);}finally{this.stirring=false;}}return rule0.call(this,c,m);};}
+// Rebellions are switched off for now: villages never rise up, and nobody can stir them up.
+{const W=World.prototype,rule0=W.rule,feel0=W.feel;
+  W.rebel=function(){};
+  W.rule=function(c,m){if(m?.op==='stir')return this.say(c,'Rebellions are turned off for now.');return rule0.call(this,c,m);};
+  W.feel=function(v){if(v.reb){v.reb=0;v.rebOf=0;this.vd=true;}return feel0.call(this,v);};}

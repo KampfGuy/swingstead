@@ -1,7 +1,7 @@
 'use strict';
 // Space: nations of the 1960s and 1970s launch rockets from their capital, put satellites and stations in orbit,
 // land on the Moon and fight in orbit. Orbit is high above the world, so everyone shares one sky.
-const ORB=2400,PR=1250,PLC=[MID,ORB-1350,MID],MOON=[MID+1150,ORB+420,MID-1250],MR=150,SKYK=['sat','stn','ftr'],SKYR={sat:3.2,stn:10,ftr:3.6};
+const ORB=2400,PR=1250,PLC=[MID,ORB-1350,MID],MOON=[MID+1150,ORB+420,MID-1250],MR=230,SKYK=['sat','stn','ftr'],SKYR={sat:3.2,stn:10,ftr:3.6};
 const SKYC={launch:20,sat:60,ftr:70,stn:250};
 
 // ---------- the host ----------
@@ -59,12 +59,13 @@ function fly(e,dt){const p=e.p;if(e.up===undefined)e.up=p[1]<ORB-150;
   if(e.up){e.vy=Math.min(190,(e.vy||3)+dt*(6+(e.vy||0)*.55));p[1]+=e.vy*dt;p[4]=mix(p[4],1.5,Math.min(1,dt*2));if(p[1]>=ORB){p[1]=ORB;e.up=false;e.vy=0;e.spd=0;p[4]=0;snd(300,900,1.2,.15);toast('You are in orbit. Fly with the stick, go up and down to change height. Find the Moon, and fight for your nation up here.');}return;}
   const [sx,sy]=I.move;e.spd=mix(e.spd||0,-sy*e.max_,Math.min(1,dt*1.1));e.tr=mix(e.tr||0,-sx*e.turn,Math.min(1,dt*4));p[3]+=e.tr*dt;e.vy=mix(e.vy||0,I.climb*30,Math.min(1,dt*3));const v=mul(fwd(p[3]),e.spd);
   let np=[clamp(p[0]+v[0]*dt,MID-4000,MID+4000),Math.min(p[1]+e.vy*dt,ORB+1400),clamp(p[2]+v[2]*dt,MID-4000,MID+4000)];const dm=dist(np,MOON);
-  if(dm<MR+3.4){np=add(MOON,mul(norm(sub(np,MOON)),MR+3.4));e.spd*=.6;if(!e.landed){e.landed=true;send({t:'moon',p:np});toast('You landed on the Moon. Your flag goes up for your nation.');snd(500,1000,.6,.15);}}else if(dm>MR+14)e.landed=false;
+  const mh=moonH(np[0],np[2]),top=mh!==null&&np[1]>MOON[1]+MR*.3;
+  if(top?np[1]<mh+1.8:dm<MR+3.4){if(top){np[1]=mh+1.8;e.vy=Math.max(0,e.vy);}else np=add(MOON,mul(norm(sub(np,MOON)),MR+3.4));e.spd*=.6;if(!e.landed){e.landed=true;send({t:'moon',p:np});toast('You landed on the Moon. Your flag goes up for your nation.'+(top?' Step out of the capsule to walk on it.':''));snd(500,1000,.6,.15);}}else if(top?np[1]>mh+14:dm>MR+14)e.landed=false;
   p[0]=np[0];p[1]=np[1];p[2]=np[2];p[4]=clamp(e.vy*.02,-.4,.4);p[5]=e.tr*.4;
   if(p[1]<ORB-260){send({t:'scrap',id:e.id});respawn();toast('Your capsule came back down safely.');}}
 function comeHome(){const e=P.ent;if(e&&e.kind==='craft'){send({t:'scrap',id:e.id});}respawn();menu(false);toast('Back on the ground.');}
 // Leaving a capsule in orbit would mean falling all the way down, so the use button stays in.
-{const base=use;use=function(){if(P.ent&&P.ent.kind==='craft'&&inSpace())return toast('You cannot step out into space. To go home, fly down, or use the Space page.');base();};}
+{const base=use;use=function(){if(P.ent&&P.ent.kind==='craft'&&inSpace()&&!P.ent.landed)return toast('You cannot step out into space. To go home, fly down, or use the Space page.');base();};}
 let planet=null,farSet=260;
 // The planet: a cube puffed out into a ball, with the world itself drawn on the face that points up.
 let atmo=null,moonM=null;
@@ -92,7 +93,7 @@ function drawSpace(){const h=P.head[1],T=worldT();
   {const s=solid.filter(i=>i.mesh!==SHAPE.sea);solid.length=0;solid.push(...s);}
   put(planetMesh(),trs(PLC),[1,1,1]);put(atmo,trs(PLC),[.45,.66,1],.6,0,.16);
   if(!moonM){moonM=cubeBall(new Builder(),MR,20,20,d=>{const f=fbm(d[0]*4+3,d[2]*4+d[1]*3,5);return f>.6?[.47,.46,.5]:f>.55?[.58,.57,.6]:[.7,.69,.72];});moonM.box=null;}put(moonM,trs(MOON),[1,1,1]);
-  for(const f of G.orbit.fl||[]){const n=nation(f[0]);if(!n)continue;const b=f.slice(1),u=norm(sub(b,MOON)),top=add(b,mul(u,6));put(SHAPE.tube,beam(b,top,.08),[.9,.88,.8]);if(dist(b,P.head)<300)putTex(flagTex(n),trs(add(top,[1.3,-1,0]),qYaw(Math.sin(T)*.1),[2.4,1.6,1]));}
+  for(const f of G.orbit.fl||[]){const n=nation(f[0]);if(!n)continue;const b0=f.slice(1),mh=moonH(b0[0],b0[2]),b=mh!==null&&b0[1]>MOON[1]+MR*.3?[b0[0],mh,b0[2]]:b0,u=mh!==null&&b0[1]>MOON[1]+MR*.3?[0,1,0]:norm(sub(b,MOON)),top=add(b,mul(u,6));put(SHAPE.tube,beam(b,top,.08),[.9,.88,.8]);if(dist(b,P.head)<300)putTex(flagTex(n),trs(add(top,[1.3,-1,0]),qYaw(Math.sin(T)*.1),[2.4,1.6,1]));}
   for(const o of G.sky.values()){const d=dist(o.p,P.head);if(d>3000)continue;const n=nation(o.n),c=n?hex(n.c1):[.8,.8,.8],c2=n?hex(n.c2):[.6,.6,.7],p=o.p;
     if(o.k==='sat'){const q=qYaw(T*.2+o.id);put(SHAPE.cube,trs(p,q,[1.4,1.4,2]),[.85,.82,.6]);put(SHAPE.cube,trs(add(p,qrot(q,[0,.8,0])),q,[.5,.3,.5]),c);for(const s of [-1,1])put(SHAPE.cube,trs(add(p,qrot(q,[s*3,0,0])),q,[4,.08,1.6]),[.22,.3,.65],.15);put(SHAPE.ball2,trs(add(p,qrot(q,[0,0,-1.6])),q,[1.4,1.4,.4]),[.9,.9,.92]);}
     else if(o.k==='stn'){const q=qYaw(T*.05+o.id);put(SHAPE.tube,trs(p,q,[5,9,5]),[.88,.88,.9]);put(SHAPE.tube,trs(p,qmul(q,qPitch(Math.PI/2)),[3,16,3]),[.8,.8,.84]);for(let i=0;i<8;i++){const a=i*Math.PI/4;put(SHAPE.cube,trs(add(p,qrot(q,[Math.cos(a)*9,0,Math.sin(a)*9])),qmul(q,qYaw(-a)),[1.4,1.4,5]),i%2?c:[.85,.85,.88]);}

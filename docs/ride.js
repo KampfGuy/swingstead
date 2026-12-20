@@ -2,8 +2,8 @@
 // Vehicles: players drive the same tanks, ships and planes the armies use, in the look of their nation's era.
 // A vehicle is a machine with a hidden box of blocks to stand on and to be hit, drawn with the army's model.
 // s: how much bigger than the army model, max: top speed in each era, hp: toughness in each era.
-const RIDE={tank:{s:1.7,max:[6.5,8,9,10.5,12],turn:1.3,hp:[160,190,230,280,330],k:3,u:'t'},ship:{s:2.05,max:[13,16,18,21,24],turn:.75,hp:[260,300,350,420,480],k:4,u:'b'},
-  plane:{s:1.2,max:[30,38,46,64,78],turn:1.1,hp:[90,105,120,150,175],k:5,u:'p'},craft:{s:1,max:[70,70,70,80,90],turn:1.2,hp:[200,200,200,240,300],k:9}};
+const RIDE={tank:{s:1.7,max:[6.5,8,9,10.5,12,13,14,15.5],turn:1.3,hp:[160,190,230,280,330,380,430,490],k:3,u:'t'},ship:{s:2.05,max:[13,16,18,21,24,26,28,31],turn:.75,hp:[260,300,350,420,480,540,600,680],k:4,u:'b'},
+  plane:{s:1.2,max:[30,38,46,64,78,86,92,100],turn:1.1,hp:[90,105,120,150,175,195,215,240],k:5,u:'p'},craft:{s:1,max:[70,70,70,80,90,100,110,120],turn:1.2,hp:[200,200,200,240,300,330,360,400],k:9}};
 KIND.tank={v:52,g:9,r:2.4,d:46,cd:2};KIND.craft={v:150,g:0,r:1.6,d:30,cd:.4};
 function rideCells(k){const o=[],p=(x,y,z,b)=>o.push(x,y,z,b);
   if(k==='tank'){for(let x=-1;x<=1;x++)for(let z=-2;z<=2;z++){p(x,-1,z,8);if(x||z)p(x,0,z,8);}p(0,0,0,15);p(0,0,-3,14);}
