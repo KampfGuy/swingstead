@@ -80,3 +80,9 @@ const DOMAIN={s:'l',r:'l',t:'l',b:'s',p:'a'};
 function drawBorders(){const e=TERR.edges;if(!e.length||G.hub||P.head[1]>200)return;const T=worldT();let n=0;for(const b of e){const dx=b[0]-P.head[0],dz=b[2]-P.head[2];if(dx*dx+dz*dz>9000)continue;if(++n>160)break;const p=[b[0],b[1],b[2]];
     put(SHAPE.cube,trs(add(p,[0,.9,0]),Y0,[.16,1.8,.16]),[.92,.88,.8]);put(SHAPE.cube,trs(add(p,[0,1.65,0]),Y0,[.34,.3,.34]),hex(b[3]),.5);if(b[4]!==b[3])put(SHAPE.cube,trs(add(p,[0,1.3,0]),Y0,[.3,.22,.3]),hex(b[4]),.5);}}
 {const base=buildScene;buildScene=function(){base();if(!G.hub)drawBorders();};}
+
+// Rebellions the host can turn off: the ones that rise by themselves, and the ones someone pays to stir up.
+RULES.reb=['Natural rebellions',false,'Unhappy villages rise against their rulers'];RULES.stir=['Stirred-up rebellions',true,'Others can pay to stir up revolt in your villages'];
+{const W=World.prototype,rebel0=W.rebel,rule0=W.rule;
+  W.rebel=function(v){if(!ruleOn(this.rules,this.stirring?'stir':'reb'))return;return rebel0.call(this,v);};
+  W.rule=function(c,m){if(m?.op==='stir'){if(!ruleOn(this.rules,'stir'))return this.say(c,'The host turned off stirring up rebels.');this.stirring=true;try{return rule0.call(this,c,m);}finally{this.stirring=false;}}return rule0.call(this,c,m);};}

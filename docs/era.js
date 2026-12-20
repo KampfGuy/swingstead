@@ -3,10 +3,10 @@
 // Each era makes tanks, boats and planes tougher, faster and harder hitting, gives them a new look, and pays a little more.
 const AGES=[
   {n:'1910s',c:0,hp:1,dm:1,inc:0,sp:{},rg:{},d:'Rifles, rhomboid landships, biplanes and coal-fired gunboats.'},
-  {n:'1930s',c:150,hp:1.15,dm:1.12,inc:.05,sp:{t:1.15,b:1.08,p:1.15},rg:{b:1.1},d:'Radio, light tanks, monoplanes and fast destroyers.'},
-  {n:'1940s',c:300,hp:1.32,dm:1.25,inc:.1,sp:{s:1.05,t:1.25,b:1.15,p:1.3},rg:{t:1.1,b:1.2},d:'Medium tanks, fighter planes and cruisers.'},
-  {n:'1960s',c:500,hp:1.55,dm:1.42,inc:.16,sp:{s:1.1,t:1.35,b:1.25,p:1.6},rg:{s:1.1,t:1.2,b:1.4,p:1.1},d:'Jets, main battle tanks and missile frigates. A spaceport opens at the capital.'},
-  {n:'1970s',c:800,hp:1.8,dm:1.6,inc:.24,sp:{s:1.12,t:1.45,b:1.32,p:1.8},rg:{s:1.15,t:1.3,b:1.6,p:1.2},d:'Supersonic jets, modern armour, satellites and space stations.'}];
+  {n:'1930s',c:100,hp:1.15,dm:1.12,inc:.05,sp:{t:1.15,b:1.08,p:1.15},rg:{b:1.1},d:'Radio, light tanks, monoplanes and fast destroyers.'},
+  {n:'1940s',c:200,hp:1.32,dm:1.25,inc:.1,sp:{s:1.05,t:1.25,b:1.15,p:1.3},rg:{t:1.1,b:1.2},d:'Medium tanks, fighter planes and cruisers.'},
+  {n:'1960s',c:320,hp:1.55,dm:1.42,inc:.16,sp:{s:1.1,t:1.35,b:1.25,p:1.6},rg:{s:1.1,t:1.2,b:1.4,p:1.1},d:'Jets, main battle tanks and missile frigates. A spaceport opens at the capital.'},
+  {n:'1970s',c:500,hp:1.8,dm:1.6,inc:.24,sp:{s:1.12,t:1.45,b:1.32,p:1.8},rg:{s:1.15,t:1.3,b:1.6,p:1.2},d:'Supersonic jets, modern armour, satellites and space stations.'}];
 const ageOf=n=>Math.min(4,Math.max(0,n?.age||0)),ageCost=n=>Math.max(0,AGES[ageOf(n)+1]?.c-(n.rs||0));
 
 // ---------- the host ----------
