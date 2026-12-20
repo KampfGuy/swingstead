@@ -35,7 +35,7 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - Pick an **ideology**. Each one changes income, prices, how fast people return or how content your villages are. Villages like rulers who share their favourite.
 - The founder can **rename** the nation at any time.
 - Set **taxes**. High taxes pay more but make villages unhappy.
-- **Rebellions:** unhappy villages throw their rulers out, and several rebel villages can unite as a new nation. Hold feasts to calm yours, or pay to stir up someone else's. Rebellions that rise on their own start turned off; the host can turn them on, and turn stirring-up off, on the Rules page (under Game).
+- **Unhappy villages** pay less and grow more slowly. Hold feasts to calm them. (Rebellions are turned off for now.)
 - Design your **flag** from 14 patterns, 12 emblems and four colours, or draw on it.
 - **Armies:** name up to 8 armies of any size and give each its own orders. Recruit soldiers (5 glint), tanks (25), boats (30, at a port) and planes (40, at an airfield). There is no limit on how many. Very large battles need a faster device.
 
@@ -53,7 +53,7 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - Democracies hold elections. Happy villages vote for whoever is in charge. Friends can stand too, and rallies win votes. Lose while playing alone, and the opposition sets taxes and decides on war until the next election.
 - Every army you name gets a general. A big army with little loyalty may mutiny and march on your capital. Pay bonuses, keep villages happy, or lead the army yourself.
 - To seize power, lead at least 10 soldiers and half of your nation's army, then hold the throne room for 10 seconds.
-- If a capital falls, its nation loses a third of its glint and rebellions spread faster for ten minutes. An AI ruler caught there becomes a prisoner.
+- If a capital falls, its nation loses a third of its glint and its villages grow unhappy for ten minutes. An AI ruler caught there becomes a prisoner.
 
 ## Treaties and vassals
 - Wars end with a treaty, under Nation, Treaties. Choose villages, payments, vassalage and the return of prisoners.
@@ -156,10 +156,26 @@ Settings has **Music** and **Graphics**. Automatic uses shadows on a computer an
 - Each nation is a **land, sea or air power**, depending on what most of its strength is. It fights 20% harder with that kind of force.
 - **Navies:** warships blockade enemy ports, which then cost their owner glint, and troop ships carry armies across the sea to other islands.
 
+## Ranks and medals
+
+Defeating enemy soldiers, tanks, boats and planes, helping take villages and reaching space earn experience. You rise from private through corporal, sergeant, lieutenant, captain, major and colonel to field marshal, and your rank shows in front of your name. Medals: Iron Star, Tank Breaker, Sea Wolf, Sky Ace, Liberator, Star Voyager, Moon Walker, Shadow Cross and Veteran. From sergeant up you lead a squad of your nation's soldiers (World, Medals): gather it at one of your villages, then have it follow you, hold a spot or go back to its garrisons.
+
+## Propaganda
+
+Nation, Press shows your nation's newspaper, which tells the news its own way. Posters (20 glint) go up in all your villages and make them happier. Radio broadcasts (40 glint, from the 1930s) cheer your villages and unsettle the villages of nations at war with you. Leaflets (25 glint) win free villages over, or make enemy villages unhappy and can make their soldiers desert to you. AI nations use propaganda too.
+
+## Spies
+
+Nation, Spies: put on another nation's uniform (15 glint). Its soldiers take you for one of their own, but each one near you might see through it, and so might its border guards. In disguise you can crack the treasury in its capital or blow up its tanks, boats, planes and supply wagons. If you are unmasked, its soldiers hunt you for two minutes. If they catch you, you are executed and your nation pays.
+
+## Checkpoints and divided cities
+
+Every nation chooses open borders, papers or closed borders (Nation, Borders). Checkpoints with guards, booths and barriers stand where nations meet. Where papers are required, foreigners get a ten-minute visa at a checkpoint. Anyone who crosses elsewhere, or into a closed nation, has 25 seconds to leave or get papers before its soldiers treat them as an intruder. Allies always pass. When a nation conquers a town or city while the old ruler still holds land next to it, the city is divided by a wall with a gate in the middle. Each half belongs to one nation, and taking the other half joins the city again. A world starts with one or two divided cities.
+
 ## Eras
 
-Nations move through the 1910s, 1930s, 1940s, 1960s and 1970s. Research grows every payday, or the leader pays glint to move on early (Nation, Era).
-Moving on costs 100, 200, 320 and 500 glint, less whatever research you have. Each era brings new tanks, warships and planes that are tougher, faster and hit harder. The 1960s open a spaceport at the capital.
+Nations move through the 1910s, 1930s, 1940s, 1960s, 1970s, 1990s, 2010s and 2040s. Research grows every payday, or the leader pays glint to move on early (Nation, Era).
+Moving on costs 100, 200, 320, 500, 700, 950 and 1300 glint, less whatever research you have. Each era brings new tanks, warships and planes that are tougher, faster and hit harder, up to the hover tanks with railguns, stealth warships and flying-wing fighters of the 2040s. The 1960s open a spaceport at the capital, and the 2040s bring colonies on the Moon.
 
 ## Driving tanks, ships and planes
 
@@ -175,6 +191,11 @@ Villages grow into towns, then cities, by themselves when they are peaceful, con
 From the 1960s, launch a capsule from the Space page (under Map). It climbs to orbit, where you see the world below as a planet.
 Put up satellites (more glint each payday), space stations (1970s) and space fighters, which fight the orbiting craft of nations you are at war with.
 Fly to the Moon and land to plant your nation's flag. The first nation there wins 200 glint. Fly back down below orbit to come home.
+
+## The Moon
+
+The Moon has a real surface: 256 by 256 blocks of craters, rims, hills and dark plains on its near side, with a sixth of the world's gravity. Land your capsule on top, step out and walk, swing or bound across it. Step back into the capsule to leave. Map, Moon shows a map of the near side with every colony and flag.
+Nations of the 2040s can found a Moon colony (400 glint) and expand it twice (300 each), from an outpost to a city of domes, with habitats, solar fields and a landing pad. A colony pays 35 to 65 glint every payday, and members can go straight to it. Space fighters of nations at war attack enemy colonies, and players can shoot them too.
 
 ## Music
 
