@@ -35,7 +35,7 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - Pick an **ideology**. Each one changes income, prices, how fast people return or how content your villages are. Villages like rulers who share their favourite.
 - The founder can **rename** the nation at any time.
 - Set **taxes**. High taxes pay more but make villages unhappy.
-- **Rebellions:** unhappy villages throw their rulers out, and several rebel villages can unite as a new nation. Hold feasts to calm yours, or pay to stir up someone else's.
+- **Rebellions:** unhappy villages throw their rulers out, and several rebel villages can unite as a new nation. Hold feasts to calm yours, or pay to stir up someone else's. Rebellions that rise on their own start turned off; the host can turn them on, and turn stirring-up off, on the Rules page (under Game).
 - Design your **flag** from 14 patterns, 12 emblems and four colours, or draw on it.
 - **Armies:** name up to 8 armies of any size and give each its own orders. Recruit soldiers (5 glint), tanks (25), boats (30, at a port) and planes (40, at an airfield). There is no limit on how many. Very large battles need a faster device.
 
@@ -159,7 +159,7 @@ Settings has **Music** and **Graphics**. Automatic uses shadows on a computer an
 ## Eras
 
 Nations move through the 1910s, 1930s, 1940s, 1960s and 1970s. Research grows every payday, or the leader pays glint to move on early (Nation, Era).
-Each era brings new tanks, warships and planes that are tougher, faster and hit harder. The 1960s open a spaceport at the capital.
+Moving on costs 100, 200, 320 and 500 glint, less whatever research you have. Each era brings new tanks, warships and planes that are tougher, faster and hit harder. The 1960s open a spaceport at the capital.
 
 ## Driving tanks, ships and planes
 
