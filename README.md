@@ -24,7 +24,7 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 
 ## The world
 
-- The world is 1024 by 1024 blocks with about 40 villages, including ports with piers and patrol boats, and airfields with runways and planes.
+- The world is 2048 by 2048 blocks: continents and islands split by open sea, with rivers winding through the land. It has about 100 villages, including ports with piers and patrol boats, and airfields with runways and planes.
 - Every village has villagers and soldiers, who fight back if you hurt anyone. They walk around walls, never through them.
 - **Win a village over:** found your nation inside an independent village, stand in its middle for 12 seconds, or send gifts until its friendship reaches 100.
 - **Conquer it:** attack, defeat its soldiers, then hold the middle.
@@ -47,6 +47,29 @@ Trigger uses your tool, grip breaks blocks, clicking the stick boards machines a
 - The **Front lines** page (under Nation) shows every front and takes you there. Without a nation you can volunteer for either side.
 - Dig your own trench (15 glint) or bunker (25) anywhere you may build, and order your army to man it.
 
+## Rulers, elections and coups
+- Every nation has a capital with a palace beside it. Its ruler stands before the throne, watched by guards. Your own capital is under Nation, Throne.
+- Monarchies and faiths have an heir. If the ruler is killed, the heir takes over. Without an heir, the villages grow restless. Choose a friend as your own heir: if you are knocked out, they take over at once.
+- Democracies hold elections. Happy villages vote for whoever is in charge. Friends can stand too, and rallies win votes. Lose while playing alone, and the opposition sets taxes and decides on war until the next election.
+- Every army you name gets a general. A big army with little loyalty may mutiny and march on your capital. Pay bonuses, keep villages happy, or lead the army yourself.
+- To seize power, lead at least 10 soldiers and half of your nation's army, then hold the throne room for 10 seconds.
+- If a capital falls, its nation loses a third of its glint and rebellions spread faster for ten minutes. An AI ruler caught there becomes a prisoner.
+
+## Treaties and vassals
+- Wars end with a treaty, under Nation, Treaties. Choose villages, payments, vassalage and the return of prisoners.
+- AI nations compare your terms with how the war is going. Winning battles and villages, or holding their ruler, lets you ask for more. They may also send you an offer.
+- A vassal pays a quarter of its income to its lord and fights in its lord's wars. It can break free by going to war.
+
+## Supply trains
+- Steam wagons with two guards bring supplies from the nearest village to each trench. At 0%, a line loses men until it breaks.
+- Attack trains yourself, or send your gang, contractors or army from Nation, Front lines, Supply lines. Each train is worth 12 glint to whoever destroys it. Outlaws and companies that cut off a line get 40 more if it breaks.
+
+## Prisoners
+- Some beaten soldiers are captured. Ransom them, let them go, or trade them in a treaty, under Nation, Prisoners.
+- If an enemy nation knocks you out, you may wake up in a cell beside its throne room. Pay the ransom, break the bars and run, or wait up to two and a half minutes.
+
+## Towns and cities
+- Under Nation, Cities, turn a village into a town for 60 glint and a town into a city for 150. Each step adds walls, taller houses, people, soldiers and income. Companies can pay for it where they have a building.
 ## Outlaws
 
 - Turn **outlaw** if you belong to no nation or company. Raiders become your friends and everyone else your enemy.
@@ -126,6 +149,36 @@ In Play, World rules, the host can turn these on or off for everyone: overpowere
 ## Graphics and sound
 
 Settings has **Music** and **Graphics**. Automatic uses shadows on a computer and leaves them out in VR to keep the headset smooth. Full turns them on in VR too.
+
+## Borders and powers
+
+- Every village claims the land around it. A nation's land is one connected stretch, and borders follow rivers, coasts and mountain ridges. Posts in the nation's colours mark them on the ground, and the Map shows each nation's land with its flag in the middle.
+- Each nation is a **land, sea or air power**, depending on what most of its strength is. It fights 20% harder with that kind of force.
+- **Navies:** warships blockade enemy ports, which then cost their owner glint, and troop ships carry armies across the sea to other islands.
+
+## Eras
+
+Nations move through the 1910s, 1930s, 1940s, 1960s and 1970s. Research grows every payday, or the leader pays glint to move on early (Nation, Era).
+Each era brings new tanks, warships and planes that are tougher, faster and hit harder. The 1960s open a spaceport at the capital.
+
+## Driving tanks, ships and planes
+
+On the Vehicles page (under Build), spawn a tank, warship or plane of your nation's era, or walk up to one of your own army's machines and click the stick (or E) to take it over.
+The stick drives, the trigger fires. Step out and it goes back to your army.
+
+## Towns and cities
+
+Villages grow into towns, then cities, by themselves when they are peaceful, content and well peopled. You can also pay to hurry it (Nation, Cities). Towns and cities have walls, more people and soldiers, and pay more.
+
+## Space
+
+From the 1960s, launch a capsule from the Space page (under Map). It climbs to orbit, where you see the world below as a planet.
+Put up satellites (more glint each payday), space stations (1970s) and space fighters, which fight the orbiting craft of nations you are at war with.
+Fly to the Moon and land to plant your nation's flag. The first nation there wins 200 glint. Fly back down below orbit to come home.
+
+## Music
+
+Background music changes with what is happening: calm in peace, tense in war, and quiet and spacious in orbit. Set its volume in Settings.
 
 ## Voice chat
 
