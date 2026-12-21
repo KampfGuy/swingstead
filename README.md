@@ -184,7 +184,11 @@ The stick drives, the trigger fires. Step out and it goes back to your army.
 
 ## Towns and cities
 
-Villages grow into towns, then cities, by themselves when they are peaceful, content and well peopled. You can also pay to hurry it (Nation, Cities). Towns and cities have walls, more people and soldiers, and pay more.
+Villages grow into towns, then cities, by themselves when they are peaceful, content and well peopled. You can also pay to hurry it (Nation, Cities). Towns and cities have walls, more soldiers, and pay more. A village holds up to 8 people, a town 22 and a city 40, and they fill up faster.
+
+## Roads and traffic
+
+Every world has roads joining its villages, with banks and cuttings over the hills, plank bridges over rivers and lamp posts along the way. They show on the map. People drive between places by car, and most head for the towns and cities. Cars stop for anyone standing in the road, and nobody drives between countries at war. Cars change with the era, from open motor cars to modern ones.
 
 ## Space
 
