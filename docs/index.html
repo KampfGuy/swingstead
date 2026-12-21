@@ -5,13 +5,19 @@
 :root{--ink:#241a3b;--cream:#fff3df;--coral:#ff9d7a;--teal:#2f9c8b}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#f6b8a0;font:500 18px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink)}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#start{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:6vh 7vw;background:linear-gradient(90deg,#1b1433e6,#1b1433b0 min(60%,34em),#1b143300 max(100%,60em));color:var(--cream)}
-h1{margin:0;font-size:clamp(52px,10vw,120px);font-weight:850;letter-spacing:-.045em;line-height:.95}#start p{margin:0;max-width:26em}
-button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 26px;cursor:pointer;background:#fff3df;color:var(--ink)}
-#play{font-size:32px;padding:22px 64px;background:var(--coral);margin-top:14px}.row{display:flex;flex-wrap:wrap;gap:12px}
-#mic[aria-pressed=true]{background:var(--teal);color:#fff}button:hover{filter:brightness(1.07)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:4px solid #ffd76a;outline-offset:3px}
-#start .note{font-size:15px;opacity:.85}#err{color:#ffc9ba;font-weight:650;min-height:1.5em}[hidden]{display:none!important}
-#hudw{position:fixed;left:18px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+#start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center start;padding:6vh 7vw;background:radial-gradient(120% 90% at 0% 100%,#2a1b52f2,#1b1433d9 45%,#1b143366 75%,#1b143300),linear-gradient(90deg,#120c26cc,#120c2600 70%);color:var(--cream)}
+#card{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:560px;padding:40px 44px 34px;border-radius:28px;background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:1px solid #ffffff2e;box-shadow:0 30px 80px #0b071c99,inset 0 1px 0 #ffffff33;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.kick{font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#ffcf6b}
+h1{margin:0;font-size:clamp(52px,9vw,108px);font-weight:900;letter-spacing:-.045em;line-height:.92;background:linear-gradient(180deg,#fff7e8 30%,#ffb48f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px #0006)}
+#start p{margin:0;max-width:26em}.lead{font-size:20px;color:#f3e6ff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff24;color:#efe4ff}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 26px;cursor:pointer;background:#ffffff1c;color:var(--cream);border:1px solid #ffffff30;transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+#play{font-size:32px;padding:22px 72px;margin-top:6px;color:#2a1330;background:linear-gradient(180deg,#ffb48f,#ff7f61);border:0;box-shadow:0 12px 30px #ff7f6166,inset 0 2px 0 #ffffff70}
+#play:hover{box-shadow:0 16px 40px #ff7f6199,inset 0 2px 0 #ffffff70}.row{display:flex;flex-wrap:wrap;gap:12px}
+#mic[aria-pressed=true]{background:var(--teal);color:#fff}button:disabled{opacity:.5;cursor:default;transform:none}:focus-visible{outline:4px solid #ffd76a;outline-offset:3px}
+#start .note{font-size:14px;opacity:.75}#err{color:#ffc9ba;font-weight:650;min-height:1.5em}[hidden]{display:none!important}#hudw{position:fixed;left:18px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
 #hud{background:#161d30c9;color:#f4f1e6;padding:8px 14px;border-radius:8px;white-space:pre-wrap;font-size:14px;max-width:70vw}
 #vit{display:flex;align-items:center;gap:12px;color:#f4f1e6;font-weight:750;font-size:22px;text-shadow:0 1px 3px #161d30}
 #hpb{width:230px;height:14px;background:#161d30c9;border-radius:4px;overflow:hidden;padding:2px}#hpi{display:block;height:100%;width:100%;border-radius:3px;transition:width .2s}#amo{margin-left:10px;font-variant-numeric:tabular-nums}
@@ -24,13 +30,13 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 26p
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="dot" hidden></div><div id="hudw"><div id="vit" hidden><div id="hpb"><i id="hpi"></i></div><span id="hpn"></span><span id="amo"></span></div><div id="hud" hidden></div></div><div id="goal" hidden></div><canvas id="compass" width="560" height="64" hidden></canvas><div id="toast" role="status" hidden></div><button id="vr2" hidden>Enter VR</button>
-<main id="start"><h1>Swingstead</h1><p>Swing by your arms, build block by block, and raise a nation with your friends.</p>
+<main id="start"><div id="card"><div class="kick">A world in WebXR</div><h1>Swingstead</h1><p class="lead">Swing by your arms, build block by block, and raise a nation with your friends.</p><div class="chips"><span>Build</span><span>Trade</span><span>Nations &amp; war</span><span>Eras</span><span>The Moon</span></div>
 <button id="play">Play</button>
 <div class="row"><button id="mic" aria-pressed="false">Turn on voice chat</button><button id="flat" hidden>Play on this screen</button></div>
-<p class="note">Turn voice on here, before you enter VR. It is never recorded.</p><p class="note" id="direct" hidden>Online play connects players directly, so others in your world can technically see your internet address. Use a private code to play only with friends.</p><p id="err" role="alert"></p></main>
-<script src="core.js?v=11"></script><script src="world.js?v=11"></script><script src="game.js?v=11"></script><script src="voice.js?v=11"></script><script src="net.js?v=11"></script><script src="war.js?v=11"></script><script src="life.js?v=11"></script><script src="extra.js?v=11"></script><script src="front.js?v=11"></script><script src="debt.js?v=11"></script><script src="corp.js?v=11"></script><script src="realm.js?v=11"></script><script src="supply.js?v=11"></script><script src="land.js?v=11"></script><script src="era.js?v=11"></script><script src="ride.js?v=11"></script><script src="space.js?v=11"></script><script src="music.js?v=11"></script><script src="honor.js?v=11"></script>
-<script src="intel.js?v=11"></script>
-<script src="moon.js?v=11"></script>
-<script src="road.js?v=11"></script>
-<script src="lobby.js?v=11"></script>
+<p class="note">Turn voice on here, before you enter VR. It is never recorded.</p><p class="note" id="direct" hidden>Online play connects players directly, so others in your world can technically see your internet address. Use a private code to play only with friends.</p><p id="err" role="alert"></p></div></main>
+<script src="core.js?v=12"></script><script src="world.js?v=12"></script><script src="game.js?v=12"></script><script src="voice.js?v=12"></script><script src="net.js?v=12"></script><script src="war.js?v=12"></script><script src="life.js?v=12"></script><script src="extra.js?v=12"></script><script src="front.js?v=12"></script><script src="debt.js?v=12"></script><script src="corp.js?v=12"></script><script src="realm.js?v=12"></script><script src="supply.js?v=12"></script><script src="land.js?v=12"></script><script src="era.js?v=12"></script><script src="ride.js?v=12"></script><script src="space.js?v=12"></script><script src="music.js?v=12"></script><script src="honor.js?v=12"></script>
+<script src="intel.js?v=12"></script>
+<script src="moon.js?v=12"></script>
+<script src="road.js?v=12"></script>
+<script src="lobby.js?v=12"></script>
 </body></html>

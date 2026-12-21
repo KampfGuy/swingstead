@@ -15,7 +15,16 @@ function buildCove(){if(vox.length===N*N*H)vox.fill(0);else vox=new Uint8Array(N
   // things to practise on: a climbing spindle, lantern trees and stepping planks
   for(let y=1;y<13;y++){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])set(107+a,F+y,97+b,3);if(y%3===2)set(106,F+y,97+(y&1),5);}for(let a=-1;a<3;a++)for(let b=-1;b<3;b++)set(107+a,F+13,97+b,1);set(107,F+14,97,12);
   for(const [x,z,T] of [[86,101,6],[101,107,7],[85,90,5]]){for(let y=1;y<=T;y++)set(x,F+y,z,5);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(Math.hypot(a,b)<3.3)set(x+a,F+T+(Math.hypot(a,b)<2.2?1:0),z+b,6);set(x+2,F+T-1,z,12);}
-  for(let i=0;i<5;i++)for(const a of [0,1])for(const b of [0,1])set(90+i*3+a,F+3+i,103+b+(i&1)*2,7);findLamps();}
+  for(let i=0;i<5;i++)for(const a of [0,1])for(const b of [0,1])set(90+i*3+a,F+3+i,103+b+(i&1)*2,7);
+  // a mosaic plaza with lamp posts, a hedge ring with four openings, and flower beds
+  for(let x=86;x<107;x++)for(let z=86;z<107;z++){const a=x-96,b=z-96,d=Math.hypot(a,b);if(d>=5.2&&d<9.5)set(x,F,z,d<6.2||d>8.5?3:((Math.round(Math.atan2(b,a)*4)+16)&1)?7:25);}
+  for(let i=0;i<8;i++){const t=i*Math.PI/4+Math.PI/8,x=Math.round(96+Math.cos(t)*9),z=Math.round(96+Math.sin(t)*9);for(let y=1;y<=3;y++)set(x,F+y,z,5);set(x,F+4,z,12);}
+  for(let k=0;k<360;k++){const t=k*Math.PI/180,x=Math.round(96+Math.cos(t)*14.5),z=Math.round(96+Math.sin(t)*14.5),q=((k%90)+90)%90;if(q<12||q>78)continue;set(x,F+1,z,(k%30)<2?12:6);}
+  for(let x=80;x<113;x++)for(let z=80;z<113;z++){const d=Math.hypot(x-96,z-96),r=(x*73856093^z*19349663)>>>0;if(d>10&&d<14&&r%23===0&&!vox[key(x,F+1,z)])set(x,F+1,z,[19,21,24,11,22][r%5]);}
+  // a practice pool: swim to the steps in the corner to climb out
+  for(let x=105;x<=111;x++)for(let z=100;z<=106;z++){const rim=x===105||x===111||z===100||z===106;for(let y=8;y<=F+2;y++)set(x,y,z,0);if(rim){for(let y=8;y<=F;y++)set(x,y,z,y===F?3:17);}else set(x,8,z,4);}
+  for(let i=0;i<4;i++)for(const z of [101,102])set(106+i,12-i,z,7);
+  findLamps();}
 
 function enterHub(){if(ws&&ws.readyState===1)send({t:'hub'});G.hub=true;G.joined=true;G.room='';G.id=0;G.mode='';G.ids=[];G.nations=[];G.villages=[];G.shots=[];for(const id of [...VO.peers.keys()])dropPeer(id);G.players.clear();for(const e of G.ents.values())freeMesh(e.mesh);G.ents.clear();G.units.clear();G.cap=null;
   addPlayer({id:0,name:ME.name,color:ME.color,nat:0});P.ent=P.deck=P.sit=null;M.open=false;M.tex.c.hidden=true;C.page='Play';C.msg='';C.ask='';C.polled=0;C.dirty=true;G.toastT=0;buildCove();respawn();P.yaw=0;P.pitch=0;remesh(500,P.tele);
@@ -34,12 +43,12 @@ NET.nocode=m=>{C.ask=m.code.toUpperCase();C.msg='No world uses the code '+C.ask+
 // ---------- the computer ----------
 const FUR=[];for(const [s,l] of [[.85,.72],[.75,.56],[.6,.4]])for(let h=0;h<12;h++)FUR.push(hsl(h/12,s,l));for(let i=0;i<12;i++)FUR.push(hsl(.07,i<6?.35:.02,.15+(i%6)*.15));
 function hsl(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');};return '#'+f(0)+f(8)+f(4);}
-function drawComputer(){const g=C.tex.g;C.btn=[];C.dirty=false;C.at=now();g.fillStyle='#17253a';g.fillRect(0,0,1200,750);
+function drawComputer(){const g=C.tex.g;C.btn=[];C.dirty=false;C.at=now();{const bg=g.createLinearGradient(0,0,1200,750);bg.addColorStop(0,'#1c2d48');bg.addColorStop(1,'#0f1828');g.fillStyle=bg;g.fillRect(0,0,1200,750);const gl=g.createRadialGradient(1100,0,10,1100,0,700);gl.addColorStop(0,'#ffb48f2a');gl.addColorStop(1,'#ffb48f00');g.fillStyle=gl;g.fillRect(0,0,1200,750);}
   const text=(s,x,y,z=30,w=600,c='#e9f6ee',max=860)=>{g.font=`${w} ${z}px system-ui,"Segoe UI",sans-serif`;g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';g.fillText(s,x,y,max);};
-  const btn=(s,x,y,w,h,fn,o={})=>{const hot=C.cur&&C.cur[0]>=x&&C.cur[0]<=x+w&&C.cur[1]>=y&&C.cur[1]<=y+h;C.btn.push({x,y,w,h,fn});g.fillStyle=o.bg||(o.on?'#59d6b4':'#2d425f');g.beginPath();g.roundRect(x,y,w,h,16);g.fill();if(hot||o.ring){g.lineWidth=6;g.strokeStyle=hot?'#ffd76a':'#fff';g.stroke();}
+  const btn=(s,x,y,w,h,fn,o={})=>{const hot=C.cur&&C.cur[0]>=x&&C.cur[0]<=x+w&&C.cur[1]>=y&&C.cur[1]<=y+h;C.btn.push({x,y,w,h,fn});g.save();g.shadowColor='#0009';g.shadowBlur=14;g.shadowOffsetY=4;g.fillStyle=o.bg||(o.on?'#59d6b4':'#2f4668');g.beginPath();g.roundRect(x,y,w,h,16);g.fill();g.restore();{const sh=g.createLinearGradient(0,y,0,y+h);sh.addColorStop(0,'#ffffff30');sh.addColorStop(.5,'#ffffff08');sh.addColorStop(1,'#00000026');g.fillStyle=sh;g.fill();g.lineWidth=1.5;g.strokeStyle='#ffffff24';g.stroke();}if(hot||o.ring){g.lineWidth=6;g.strokeStyle=hot?'#ffd76a':'#fff';g.stroke();}
     if(s){g.font=`700 ${o.z||30}px system-ui,"Segoe UI",sans-serif`;g.fillStyle=o.bg||o.on?'#17253a':'#e9f6ee';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x+w/2,y+h/2+1,w-16);}};
   const keys=(y,put,del)=>['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((r,j)=>{const x0=300+(870-r.length*87)/2;[...r].forEach((c,i)=>btn(c,x0+i*87,y+j*78,80,70,()=>{C.kb=true;put(c);},{z:34}));if(j===3){btn('Del',x0+r.length*87,y+j*78,112,70,del,{z:26});}});
-  g.fillStyle='#203250';g.fillRect(0,0,270,750);text('Swingstead',28,58,40,800,'#ffd76a',220);['Play','Private','Name','Look'].forEach((p,i)=>btn(p,24,112+i*100,222,84,()=>{C.page=p;C.msg='';C.ask='';C.kb=false;C.name=ME.name;},{on:C.page===p,z:34}));
+  {const sb=g.createLinearGradient(0,0,0,750);sb.addColorStop(0,'#26395c');sb.addColorStop(1,'#172540');g.fillStyle=sb;g.fillRect(0,0,270,750);g.fillStyle='#ffd76a';g.fillRect(268,0,2,750);}text('Swingstead',28,58,40,800,'#ffd76a',220);['Play','Private','Name','Look'].forEach((p,i)=>btn(p,24,112+i*100,222,84,()=>{C.page=p;C.msg='';C.ask='';C.kb=false;C.name=ME.name;},{on:C.page===p,z:34}));
   const up=ws&&ws.readyState===1;g.fillStyle=up?'#59d6b4':'#ff7d66';g.beginPath();g.arc(42,700,10,0,7);g.fill();text(P2P?'Ready':up?C.online+' playing now':'Server offline',64,700,25,600,'#b9cbd6',190);const say=(y=700)=>{if(C.msg)text(C.msg,310,y,27,600,'#ffd76a');};
   if(C.page==='Play'){text('Public lobbies',310,62,42,800);text('Play with whoever is here. Nations only fight if they are at war.',310,112,26,500,'#b9cbd6');btn('Join a public lobby',310,146,850,116,()=>joinPublic(),{bg:'#ff9d7a',z:44});
     C.list.slice(0,5).forEach((l,i)=>{const y=290+i*76;text('Public '+l.n,320,y+33,31);text(`${l.players} of ${l.max} players`,560,y+33,27,500,'#b9cbd6');btn(l.players>=l.max?'Full':'Join',960,y,200,66,()=>{if(l.players<l.max)joinPublic(l.code);});});if(!C.list.length)text(P2P?'You join others if a lobby has space, or open a new one.':'No lobby is open yet. Join to start the first one.',320,326,28,500,'#b9cbd6');say();}
